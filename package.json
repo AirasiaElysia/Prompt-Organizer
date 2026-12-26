@@ -10,9 +10,9 @@
   "scripts": {
     "start": "electron .",
     "start:linux": "electron . --no-sandbox",
-    "dist:win": "electron-builder --win nsis portable --x64",
-    "dist:win:portable": "electron-builder --win portable --x64",
-    "dist:win:nsis": "electron-builder --win nsis --x64"
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never",
+    "dist:win:portable": "electron-builder --win portable --x64 --publish never",
+    "dist:win:nsis": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^33.4.11",
