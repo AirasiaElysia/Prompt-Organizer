@@ -4,7 +4,8 @@ const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron')
 const path = require('path');
 const { startComfyProxy } = require('./comfy-proxy');
 
-const APP_TITLE = 'Prompt Forge · 动漫提示词生成器';
+const APP_VERSION = app.getVersion();
+const APP_TITLE = 'Prompt Forge ' + APP_VERSION + ' · 动漫提示词生成器';
 const isDev = !app.isPackaged;
 
 let mainWindow = null;
@@ -37,6 +38,7 @@ function createWindow() {
     autoHideMenuBar: false,
     show: false,
     webPreferences: {
+      additionalArguments: ['--prompt-forge-version=' + APP_VERSION],
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
@@ -138,9 +140,10 @@ function buildMenu() {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
               title: '关于 Prompt Forge',
-              message: 'Prompt Forge · 动漫提示词生成器',
+              message: 'Prompt Forge ' + APP_VERSION,
               detail:
-                'Windows 桌面版。勾选左侧标签后，右侧会实时生成提示词。\n\n' +
+                '动漫提示词生成器 · Windows 桌面版。\n版本 ' + APP_VERSION + '\n\n' +
+                '勾选左侧标签后，右侧会实时生成提示词。\n\n' +
                 '本机 ComfyUI 生图默认地址为 http://127.0.0.1:8188，应用会同时提供 8199 代理。',
               buttons: ['确定']
             });
