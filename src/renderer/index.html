@@ -25,26 +25,31 @@
         </label>
         <div class="top-actions">
           <button id="clearSelectedBtn" class="ghost" type="button">清空已选</button>
-          <button id="newPromptBtn" class="primary" type="button">新建提示词</button>
+          <button id="newPromptBtn" class="primary" type="button">添加提示词</button>
         </div>
       </header>
 
       <aside class="sidebar">
         <h2>分类</h2>
         <nav id="categoryList" class="category-list"></nav>
+        <button id="createCategoryBtn" class="primary wide" type="button">创建新分类</button>
         <div class="sidebar-foot">
           <p>单击卡片查看预览</p>
           <p>勾选后加入右侧拼接</p>
+          <p>点击预览图可添加或更换图片</p>
         </div>
       </aside>
 
       <main class="center">
         <div class="center-head">
-          <h1 id="centerTitle">全部提示词</h1>
-          <span id="resultCount" class="muted"></span>
+          <div class="center-title-wrap">
+            <h1 id="centerTitle">全部提示词</h1>
+            <span id="resultCount" class="muted"></span>
+          </div>
+          <button id="addPromptBtn" class="primary" type="button">添加提示词</button>
         </div>
         <section id="promptGrid" class="prompt-grid"></section>
-        <p id="emptyState" class="empty hidden">没有符合条件的提示词。可以新建一条，或调整搜索。</p>
+        <p id="emptyState" class="empty hidden">没有符合条件的提示词。可以点击「添加提示词」，或调整搜索。</p>
       </main>
 
       <aside class="rightbar">
@@ -52,7 +57,7 @@
           <div class="pane-head">
             <h2>选中提示词预览</h2>
           </div>
-          <div id="previewBox" class="preview-box">
+          <div id="previewBox" class="preview-box" title="点击添加或更换预览图">
             <p class="muted">点击中间的提示词查看预览图</p>
           </div>
           <div id="previewMeta" class="preview-meta hidden">
@@ -82,7 +87,7 @@
 
     <div id="editorModal" class="modal hidden" role="dialog" aria-modal="true">
       <form id="editorForm" class="modal-card">
-        <h2 id="editorTitle">新建提示词</h2>
+        <h2 id="editorTitle">添加提示词</h2>
         <label>标题<input id="fieldTitle" required maxlength="40" /></label>
         <label>提示词内容<textarea id="fieldContent" required rows="4"></textarea></label>
         <label>分类
@@ -90,7 +95,7 @@
         </label>
         <label>标签（用逗号分隔）<input id="fieldTags" placeholder="例如：人物, 光影" /></label>
         <div class="image-picker">
-          <div id="editorPreview" class="editor-preview">未选择预览图</div>
+          <div id="editorPreview" class="editor-preview" title="点击选择预览图">未选择预览图，点击此处选择</div>
           <div class="image-picker-actions">
             <button id="pickImageBtn" class="ghost" type="button">选择预览图</button>
             <button id="clearImageBtn" class="ghost" type="button">移除预览图</button>
@@ -99,6 +104,18 @@
         <div class="modal-actions">
           <button id="cancelEditorBtn" class="ghost" type="button">取消</button>
           <button class="primary" type="submit">保存</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="categoryModal" class="modal hidden" role="dialog" aria-modal="true">
+      <form id="categoryForm" class="modal-card">
+        <h2>创建新分类</h2>
+        <label>分类名称<input id="fieldCategoryName" required maxlength="20" placeholder="例如：镜头语言" /></label>
+        <p id="categoryError" class="form-error hidden"></p>
+        <div class="modal-actions">
+          <button id="cancelCategoryBtn" class="ghost" type="button">取消</button>
+          <button class="primary" type="submit">创建</button>
         </div>
       </form>
     </div>

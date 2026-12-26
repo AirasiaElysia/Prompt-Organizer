@@ -179,6 +179,13 @@ button.wide {
   flex-direction: column;
   gap: 6px;
   margin-top: 12px;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+#createCategoryBtn {
+  margin-top: 12px;
 }
 
 .category-list button {
@@ -209,6 +216,12 @@ button.wide {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 14px;
+}
+
+.center-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .prompt-grid {
@@ -251,6 +264,41 @@ button.wide {
 
 .card-thumb {
   height: 128px;
+  position: relative;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.card-thumb img {
+  position: absolute;
+  inset: 0;
+}
+
+.card-thumb-hint,
+.preview-hint {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(10, 12, 18, 0.72);
+  color: #eef1f8;
+  font-size: 11px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.card-thumb:not(:has(img)) .card-thumb-hint,
+.preview-box:not(:has(img)) .preview-hint {
+  position: static;
+  background: transparent;
+  color: var(--muted);
+}
+
+.preview-box {
+  cursor: pointer;
   position: relative;
 }
 
@@ -430,6 +478,13 @@ button.wide {
   place-items: center;
   overflow: hidden;
   color: var(--muted);
+  cursor: pointer;
+}
+
+.form-error {
+  margin: 0;
+  color: #ffb4b4;
+  font-size: 12px;
 }
 
 .copy-status.ok {

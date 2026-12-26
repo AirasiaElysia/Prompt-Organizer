@@ -35,6 +35,10 @@ const els = {
   fieldCategory: document.getElementById("fieldCategory"),
   fieldTags: document.getElementById("fieldTags"),
   editorPreview: document.getElementById("editorPreview"),
+  categoryModal: document.getElementById("categoryModal"),
+  categoryForm: document.getElementById("categoryForm"),
+  fieldCategoryName: document.getElementById("fieldCategoryName"),
+  categoryError: document.getElementById("categoryError"),
 };
 
 function persistable() {
@@ -111,7 +115,11 @@ function renderCategories() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = category.id === state.categoryId ? "active" : "";
-    button.innerHTML = `<span>${category.name}</span><span>${count}</span>`;
+    const name = document.createElement("span");
+    name.textContent = category.name;
+    const total = document.createElement("span");
+    total.textContent = String(count);
+    button.append(name, total);
     button.addEventListener("click", () => {
       state.categoryId = category.id;
       render();
@@ -137,12 +145,21 @@ function renderGrid() {
 
     const thumb = document.createElement("div");
     thumb.className = "card-thumb";
+    thumb.title = prompt.imageUrl ? "点击更换预览图" : "点击添加预览图";
     if (prompt.imageUrl) {
       const img = document.createElement("img");
       img.src = prompt.imageUrl;
       img.alt = prompt.title;
       thumb.appendChild(img);
     }
+    const hint = document.createElement("span");
+    hint.className = "card-thumb-hint";
+    hint.textContent = prompt.imageUrl ? "点击更换图片" : "点击添加图片";
+    thumb.appendChild(hint);
+    thumb.addEventListener("click", (event) => {
+      event.stopPropagation();
+      attachImageToPrompt(prompt.id).catch((error) => window.alert(error.message));
+    });
 
     const body = document.createElement("div");
     body.className = "card-body";
@@ -178,18 +195,22 @@ function renderPreview() {
   els.previewBox.innerHTML = "";
   if (!prompt) {
     els.previewBox.innerHTML = `<p class="muted">点击中间的提示词查看预览图</p>`;
+    els.previewBox.classList.remove("clickable");
     els.previewMeta.classList.add("hidden");
     return;
   }
 
+  els.previewBox.classList.add("clickable");
   if (prompt.imageUrl) {
     const img = document.createElement("img");
     img.src = prompt.imageUrl;
     img.alt = prompt.title;
     els.previewBox.appendChild(img);
-  } else {
-    els.previewBox.innerHTML = `<p class="muted">这条提示词还没有预览图</p>`;
   }
+  const hint = document.createElement("span");
+  hint.className = "preview-hint";
+  hint.textContent = prompt.imageUrl ? "点击更换图片" : "还没有预览图，点击添加图片";
+  els.previewBox.appendChild(hint);
 
   els.previewMeta.classList.remove("hidden");
   els.previewTitle.textContent = prompt.title;
@@ -253,16 +274,20 @@ function renderEditorPreview() {
     img.alt = "预览图";
     els.editorPreview.appendChild(img);
   } else {
-    els.editorPreview.textContent = "未选择预览图";
+    els.editorPreview.textContent = "未选择预览图，点击此处选择";
   }
 }
 
 function openEditor(prompt) {
+  const editing = Boolean(prompt?.id);
   state.editingId = prompt?.id || null;
   state.pendingImagePath = null;
   state.clearImage = false;
   state.pendingImagePreview = prompt?.imageUrl || "";
-  els.editorTitle.textContent = prompt ? "编辑提示词" : "新建提示词";
+  els.editorTitle.textContent = editing ? "编辑提示词" : "添加提示词";
+  if (!editing && state.categoryId !== "all") {
+    prompt = { ...(prompt || {}), categoryId: state.categoryId };
+  }
   els.fieldTitle.value = prompt?.title || "";
   els.fieldContent.value = prompt?.content || "";
   els.fieldCategory.value = prompt?.categoryId || "quality";
@@ -330,6 +355,69 @@ async function saveEditor(event) {
   closeEditor();
 }
 
+function fileUrl(filePath) {
+  const normalized = filePath.replace(/\\/g, "/");
+  return normalized.startsWith("/") ? `file://${normalized}` : `file:///${normalized}`;
+}
+
+async function pickEditorImage() {
+  const filePath = await window.promptApi.pickImage();
+  if (!filePath) return;
+  state.pendingImagePath = filePath;
+  state.clearImage = false;
+  state.pendingImagePreview = fileUrl(filePath);
+  renderEditorPreview();
+}
+
+async function attachImageToPrompt(promptId) {
+  const prompt = state.prompts.find((item) => item.id === promptId);
+  if (!prompt) return;
+  const filePath = await window.promptApi.pickImage();
+  if (!filePath) return;
+  const previousName = prompt.imageName;
+  const attached = await window.promptApi.attachImage(promptId, filePath);
+  if (previousName && previousName !== attached.imageName) {
+    await window.promptApi.removeImage(previousName);
+  }
+  prompt.imageName = attached.imageName;
+  prompt.imageUrl = attached.imageUrl;
+  state.currentId = promptId;
+  await persist();
+}
+
+function openCategoryModal() {
+  els.fieldCategoryName.value = "";
+  els.categoryError.classList.add("hidden");
+  els.categoryError.textContent = "";
+  els.categoryModal.classList.remove("hidden");
+  els.fieldCategoryName.focus();
+}
+
+function closeCategoryModal() {
+  els.categoryModal.classList.add("hidden");
+}
+
+async function saveCategory(event) {
+  event.preventDefault();
+  const name = els.fieldCategoryName.value.trim();
+  if (!name) {
+    els.categoryError.textContent = "请输入分类名称";
+    els.categoryError.classList.remove("hidden");
+    return;
+  }
+  const exists = state.categories.some((item) => item.name === name);
+  if (exists) {
+    els.categoryError.textContent = "这个分类已经存在";
+    els.categoryError.classList.remove("hidden");
+    return;
+  }
+  const id = await window.promptApi.newId();
+  state.categories.push({ id, name });
+  state.categoryId = id;
+  await persist();
+  closeCategoryModal();
+}
+
 async function deleteCurrent() {
   const prompt = currentPrompt();
   if (!prompt) return;
@@ -355,6 +443,23 @@ function bind() {
     renderGrid();
   });
   document.getElementById("newPromptBtn").addEventListener("click", () => openEditor(null));
+  document.getElementById("addPromptBtn").addEventListener("click", () => openEditor(null));
+  document.getElementById("createCategoryBtn").addEventListener("click", openCategoryModal);
+  document.getElementById("cancelCategoryBtn").addEventListener("click", closeCategoryModal);
+  els.categoryForm.addEventListener("submit", (event) => {
+    saveCategory(event).catch((error) => window.alert(error.message));
+  });
+  els.categoryModal.addEventListener("click", (event) => {
+    if (event.target === els.categoryModal) closeCategoryModal();
+  });
+  els.previewBox.addEventListener("click", () => {
+    const prompt = currentPrompt();
+    if (!prompt) return;
+    attachImageToPrompt(prompt.id).catch((error) => window.alert(error.message));
+  });
+  els.editorPreview.addEventListener("click", () => {
+    pickEditorImage().catch((error) => window.alert(error.message));
+  });
   document.getElementById("editCurrentBtn").addEventListener("click", () => {
     const prompt = currentPrompt();
     if (prompt) openEditor(prompt);
@@ -379,16 +484,8 @@ function bind() {
     els.copyStatus.classList.add("ok");
   });
   document.getElementById("cancelEditorBtn").addEventListener("click", closeEditor);
-  document.getElementById("pickImageBtn").addEventListener("click", async () => {
-    const filePath = await window.promptApi.pickImage();
-    if (!filePath) return;
-    state.pendingImagePath = filePath;
-    state.clearImage = false;
-    const normalized = filePath.replace(/\\/g, "/");
-    state.pendingImagePreview = normalized.startsWith("/")
-      ? `file://${normalized}`
-      : `file:///${normalized}`;
-    renderEditorPreview();
+  document.getElementById("pickImageBtn").addEventListener("click", () => {
+    pickEditorImage().catch((error) => window.alert(error.message));
   });
   document.getElementById("clearImageBtn").addEventListener("click", () => {
     state.pendingImagePath = null;

@@ -67,7 +67,7 @@ function createStore(userDataPath) {
     const prompts = (data.prompts || []).map((prompt) => ({
       ...prompt,
       imageUrl: prompt.imageName && fs.existsSync(imageFile(prompt.imageName))
-        ? `promptimg://local/${encodeURIComponent(prompt.imageName)}`
+        ? `promptimg://local/${encodeURIComponent(prompt.imageName)}?t=${fs.statSync(imageFile(prompt.imageName)).mtimeMs}`
         : "",
     }));
     return {
