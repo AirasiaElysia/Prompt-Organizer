@@ -993,11 +993,9 @@ select:focus,input:focus{border-color:var(--accent)}
     </div>
 
     <div class="topbar-actions">
-      <button id="btnAI" class="ghost" title="连接本地大模型服务，用自然语言描述需求，让它帮你选好全部标签">🤖 AI 选词</button>
       <button id="btnTrans" class="ghost" title="中英双向互译：中文出英文标签，英文出中文释义">🌐 翻译</button>
       <button id="btnParse" class="ghost" title="把现成的一整段提示词粘贴进来，自动识别并在库里勾选好">📥 逆向识别</button>
       <button id="btnImg" class="ghost" title="传一张图，把它的生成参数反推成提示词（ComfyUI / WebUI 出的图能精确读出）">📷 图片反推</button>
-      <button id="btnRandom" class="ghost" title="从各分类随机抽一组，约等于一次灵感开局">🎲 随机组合</button>
       <button id="btnChar" class="ghost">🧝 角色库</button>
       <button id="btnPreset" class="ghost">📚 预设</button>
       <button id="btnSaves" class="ghost" title="把当前这套提示词与角色存成一份存档，随时载入">💾 存档</button>
@@ -1012,12 +1010,6 @@ select:focus,input:focus{border-color:var(--accent)}
     <aside class="sidebar">
       <div class="side-head">分类</div>
       <nav id="catNav" class="cat-nav"></nav>
-      <div class="side-foot">
-        <button id="btnExport" class="mini">导出</button>
-        <button id="btnImport" class="mini">导入</button>
-        <button id="btnReset" class="mini danger">清空</button>
-        <input type="file" id="fileImport" accept=".json,application/json" hidden>
-      </div>
     </aside>
 
     <section class="content">
@@ -1221,10 +1213,6 @@ select:focus,input:focus{border-color:var(--accent)}
         </select>
       </div>
       <div class="set-row">
-        <div><b>随机组合数量</b><small>每个分类各抽 1 个</small></div>
-        <input id="setRandom" type="number" min="2" max="20" value="8">
-      </div>
-      <div class="set-row">
         <div><b>自动保存</b><small>已选与自定义标签保存在本机浏览器</small></div>
         <input id="setAutosave" type="checkbox" checked>
       </div>
@@ -1240,11 +1228,27 @@ select:focus,input:focus{border-color:var(--accent)}
       </div>
       <hr>
       <div class="set-row">
-        <div><b>数据</b><small>导出 / 导入为 JSON 备份</small></div>
-        <div class="row">
-          <button id="btnExport2" class="mini">导出</button>
-          <button id="btnImport2" class="mini">导入</button>
-        </div>
+        <div><b>模型接口</b><small>图片反推没有生成参数时，用这里的 Key 和视觉模型看图</small></div>
+      </div>
+      <div class="set-row">
+        <div><b>接口</b></div>
+        <input id="aiBase" spellcheck="false" placeholder="https://api.deepseek.com">
+      </div>
+      <div class="set-row">
+        <div><b>模型</b></div>
+        <input id="aiModel" spellcheck="false" placeholder="deepseek-chat">
+      </div>
+      <div class="set-row">
+        <div><b>视觉模型</b><small>可留空，留空就跟主模型一样</small></div>
+        <input id="aiVision" spellcheck="false" placeholder="gpt-4o-mini">
+      </div>
+      <div class="set-row">
+        <div><b>Key</b><small>只存在本机</small></div>
+        <input id="aiKey" type="password" spellcheck="false" placeholder="填自己的">
+      </div>
+      <div class="set-row">
+        <div></div>
+        <button id="btnAiSave" class="mini">保存接口设置</button>
       </div>
       <p class="muted small">键盘：<kbd>/</kbd> 聚焦搜索 · <kbd>Esc</kbd> 关闭弹窗 · 按住 <kbd>Shift</kbd> 点击标签 = 权重 1.2</p>
     </div>
@@ -1334,64 +1338,6 @@ select:focus,input:focus{border-color:var(--accent)}
   </div>
 </div>
 
-<!-- AI 选词 -->
-<div class="modal" id="modalAI" hidden>
-  <div class="modal-card wide ai">
-    <header>
-      <h3>🤖 AI 选词</h3>
-      <button class="icon close" data-close>×</button>
-    </header>
-    <div class="ai-body">
-    <div class="ai-left">
-    <div class="ai-config">
-      <label>接口<input id="aiBase" spellcheck="false" placeholder="https://api.deepseek.com"></label>
-      <label>模型<input id="aiModel" spellcheck="false" placeholder="deepseek-chat"></label>
-      <label title="查角色时用它看角色的官方立绘；留空就跟主模型一样。要能看图的模型，例如 gpt-4o-mini / qwen-vl-max / glm-4v"><input id="aiVision" spellcheck="false" placeholder="视觉模型（可留空）"></label>
-      <label>Key<input id="aiKey" type="password" spellcheck="false" placeholder="填自己的，只存在本机"></label>
-      <div class="ai-actions">
-        <button id="btnAiSave" class="mini">保存</button>
-        <button id="btnAiTest" class="mini">测试连接</button>
-        <button id="btnAiClear" class="mini danger">清空对话</button>
-      </div>
-    </div>
-    <div id="aiLog" class="ai-log">
-      <div class="ai-hint">接口填 <code>https://api.deepseek.com</code>、模型 <code>deepseek-chat</code>、再填上自己的 Key，保存后就能直接用——不用开命令行、不用跑服务。<br>问到具体角色时，它会先翻<b>本地角色库</b>；库里没有就去<b>百度百科 / AniList</b> 拿角色的官方立绘与简介，再把图直接丢给<b>视觉模型</b>认外观，最后换成标签。<br>百科和图站都查不到也不要紧 —— 它会按自己的理解把外观推断出来，推断的项在回复里标「推断」。<br>标签库表达不了的细节（比如「双手举高比耶」）会补成自然英文短句，并附中文翻译。</div>
-    </div>
-    <div class="ai-switches">
-      <label class="chk" title="关闭时不做任何联网查证：不查百科、不查图站、不调视觉模型，模型直接按自己的理解选词">
-        <input type="checkbox" id="aiOnline" checked><span>联网查证<span class="muted">（关掉＝快速模式，不联网、不查角色资料）</span></span>
-      </label>
-      <span id="aiUsage" class="ai-usage"></span>
-    </div>
-    <div class="ai-input">
-      <textarea id="aiMsg" rows="3" placeholder="例如：银发红瞳的少女站在夜晚的霓虹街道上，湿滑地面倒映灯光，特写，电影感打光"></textarea>
-      <button id="aiSend" class="primary">发送</button>
-    </div>
-    </div>
-    <div class="ai-side">
-      <div class="ai-side-head"><b>选中的提示词</b><span class="muted small">点「替换已选 / 追加到已选」才会进右栏</span></div>
-      <div class="ai-side-body">
-        <div id="aiResult" class="ai-result" hidden>
-          <div class="ai-result-head"><b>选中 <span id="aiCount">0</span> 个标签</b><span id="aiNote" class="muted"></span></div>
-          <div id="aiChips" class="preview"></div>
-          <div id="aiTexts" class="preview"></div>
-          <div id="aiSrc" class="preview"></div>
-          <div class="row">
-            <button id="aiApply" class="primary">替换已选</button>
-            <button id="aiAppend" class="ghost">追加到已选</button>
-          </div>
-        </div>
-        <div class="ai-empty">
-          <div class="big">🏷</div>
-          <div>这里显示 AI 选出来的标签、补充短句和查证来源</div>
-          <div class="muted small">对话和结果分开放，问得再多也不会把输入框挤没</div>
-        </div>
-      </div>
-    </div>
-    </div>
-  </div>
-</div>
-
 <!-- 中英双向翻译 -->
 <div class="modal" id="modalTrans" hidden>
   <div class="modal-card">
@@ -1414,39 +1360,6 @@ select:focus,input:focus{border-color:var(--accent)}
         <button id="btnTransSwap" class="ghost">⇄ 交换</button>
         <button id="btnTransCopy" class="ghost">复制结果</button>
         <button id="btnTransSel" class="primary">英文加入已选</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- 随机生成 -->
-<div class="modal" id="modalRandom" hidden>
-  <div class="modal-card wide">
-    <header>
-      <h3>🎲 随机生成提示词</h3>
-      <button class="icon close" data-close>×</button>
-    </header>
-    <div class="modal-tools random-tools">
-      <div class="seg" id="randScene">
-        <button data-scene="portrait" class="active">角色特写</button>
-        <button data-scene="full">全身立绘</button>
-        <button data-scene="scenery">场景插画</button>
-      </div>
-      <label class="chk"><input id="randArtist" type="checkbox" checked> 含画师</label>
-      <label class="chk"><input id="randQuality" type="checkbox" checked> 含质量词</label>
-      <label class="chk"><input id="randNsfw" type="checkbox"> 含 NSFW</label>
-      <label class="chk"><input id="randDice" type="checkbox" checked> 随机性拉满</label>
-      <button id="btnReroll" class="primary">再摇一次</button>
-    </div>
-    <div class="rand-preview">
-      <div id="randChips" class="rand-chips"></div>
-      <div class="rand-out">
-        <textarea id="randOutput" readonly spellcheck="false"></textarea>
-        <div class="row">
-          <span id="randStat" class="muted"></span>
-          <button id="btnRandCopy" class="ghost">复制</button>
-          <button id="btnRandApply" class="primary">应用到已选</button>
-        </div>
       </div>
     </div>
   </div>
@@ -7670,6 +7583,7 @@ ${catalogSummary()}
   }
 
   function renderRandom() {
+    if (!$('#randChips')) return;
     const list = state.randomSet || [];
     $('#randChips').innerHTML = list.map((t, i) =>
       `<span class="pill" data-i="${i}" title="点击移除">${esc(t.en)}${(state.showZh && t.zh) ? `<span class="zh">(${esc(t.zh)})</span>` : ''}</span>`
@@ -8969,7 +8883,7 @@ ${catalogSummary()}
 
   async function visionInterrogate(dataUrl) {
     if (!aiCfg.key) {
-      throw new Error('这张图里没有生成参数。要看图反推，得先在「AI 选词」里填 API Key 和视觉模型（例如 gpt-4o-mini）。');
+      throw new Error('这张图里没有生成参数。要看图反推，得先在「设置」里填 API Key 和视觉模型（例如 gpt-4o-mini）。');
     }
     const base = aiBaseUrl();
     const resp = await fetch(base + '/chat/completions', {
@@ -10163,23 +10077,6 @@ ${catalogSummary()}
       openModal('modalAdd');
       $('#addInput').focus();
     });
-    $('#btnRandom').addEventListener('click', () => {
-      openModal('modalRandom');
-      generateRandom();
-    });
-    $('#btnAI').addEventListener('click', () => {
-      $('#aiBase').value = aiCfg.base || '';
-      $('#aiModel').value = aiCfg.model;
-      $('#aiKey').value = aiCfg.key;
-      const vEl = $('#aiVision');
-      if (vEl) vEl.value = aiCfg.visionModel || '';
-      const chk = $('#aiOnline');
-      if (chk) chk.checked = aiCfg.online !== false;
-      renderUsage();
-      renderAiLog();
-      openModal('modalAI');
-      $('#aiMsg').focus();
-    });
     $('#btnAiSave').addEventListener('click', () => {
       aiCfg.base = (($('#aiBase').value || '').trim()).replace(/\/+$/, '');
       aiCfg.model = ($('#aiModel').value || 'deepseek-chat').trim();
@@ -10189,29 +10086,6 @@ ${catalogSummary()}
       saveAiCfg();
       toast('接口设置已保存' + (aiIsServer() ? '（本地服务模式）' : '（浏览器直连模式）'));
     });
-    const btnAiTest = $('#btnAiTest');
-    if (btnAiTest) btnAiTest.addEventListener('click', aiTest);
-    const aiOnline = $('#aiOnline');
-    if (aiOnline) {
-      aiOnline.checked = aiCfg.online !== false;
-      aiOnline.addEventListener('change', () => {
-        aiCfg.online = !!aiOnline.checked;
-        saveAiCfg();
-        toast(aiCfg.online ? '联网查证：开（点名角色会上网核对）' : '快速模式：关（不联网，直接选词）');
-      });
-    }
-    $('#btnAiClear').addEventListener('click', () => {
-      aiMsgs = [];
-      aiLast = null;
-      $('#aiResult').hidden = true;
-      renderAiLog();
-    });
-    $('#aiSend').addEventListener('click', aiSend);
-    $('#aiMsg').addEventListener('keydown', e => {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); aiSend(); }
-    });
-    $('#aiApply').addEventListener('click', () => applyAi('replace'));
-    $('#aiAppend').addEventListener('click', () => applyAi('append'));
     $('#btnTrans').addEventListener('click', () => {
       $('#transStat').textContent = '';
       openModal('modalTrans');
@@ -10324,8 +10198,12 @@ ${catalogSummary()}
     });
     $('#btnSettings').addEventListener('click', () => {
       $('#setSyntax').value = state.syntax;
-      $('#setRandom').value = state.randomN;
       $('#setAutosave').checked = state.autosave;
+      $('#aiBase').value = aiCfg.base || '';
+      $('#aiModel').value = aiCfg.model;
+      $('#aiKey').value = aiCfg.key;
+      const vEl = $('#aiVision');
+      if (vEl) vEl.value = aiCfg.visionModel || '';
       openModal('modalSettings');
     });
 
@@ -10404,39 +10282,6 @@ ${catalogSummary()}
       else removeCharacter(chip.dataset.cchar);
     });
 
-    /* 随机弹窗 */
-    $('#randScene').addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      state.randomScene = b.dataset.scene;
-      $$('#randScene button').forEach(x => x.classList.toggle('active', x === b));
-      generateRandom();
-    });
-    $('#btnReroll').addEventListener('click', generateRandom);
-    ['#randArtist', '#randQuality', '#randDice'].forEach(s => {
-      $(s).addEventListener('change', generateRandom);
-    });
-    $('#randChips').addEventListener('click', e => {
-      const p = e.target.closest('.pill');
-      if (!p) return;
-      state.randomSet.splice(Number(p.dataset.i), 1);
-      renderRandom();
-    });
-    $('#btnRandCopy').addEventListener('click', () => copyText($('#randOutput').value));
-    $('#btnRandApply').addEventListener('click', () => {
-      const list = state.randomSet || [];
-      if (!list.length) { toast('先生成一组标签'); return; }
-      let n = 0;
-      list.forEach(t => { if (addTag(t.en, t.zh, 1)) n++; });
-      state.mode = 'pos';
-      syncModeSeg();
-      closeModal('modalRandom');
-      renderSelected();
-      renderGrid();
-      save();
-      toast(`已加入 ${n} 个随机标签`);
-    });
-
     /* 新增 / 翻译 */
     $('#btnTranslate').addEventListener('click', doTranslate);
     $('#addInput').addEventListener('keydown', e => {
@@ -10480,27 +10325,9 @@ ${catalogSummary()}
       $('#chkEscape').disabled = state.syntax !== 'sd';
       renderOutput(); renderRandom(); save();
     });
-    $('#setRandom').addEventListener('change', e => {
-      state.randomN = clamp(parseInt(e.target.value, 10) || 8, 2, 20);
-      save();
-    });
     $('#setAutosave').addEventListener('change', e => {
       state.autosave = e.target.checked;
       if (state.autosave) save();
-    });
-    $('#btnExport').addEventListener('click', exportData);
-    $('#btnExport2').addEventListener('click', exportData);
-    $('#btnImport').addEventListener('click', () => $('#fileImport').click());
-    $('#btnImport2').addEventListener('click', () => $('#fileImport').click());
-    $('#fileImport').addEventListener('change', e => {
-      const f = e.target.files && e.target.files[0];
-      if (f) importData(f);
-      e.target.value = '';
-    });
-    $('#btnReset').addEventListener('click', () => {
-      if (!confirm('清空所有已选、自定义标签与设置？此操作不可撤销。')) return;
-      localStorage.removeItem(LS_KEY);
-      location.reload();
     });
 
     /* 键盘 */

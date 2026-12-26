@@ -140,8 +140,7 @@ function buildMenu() {
               title: '关于 Prompt Forge',
               message: 'Prompt Forge · 动漫提示词生成器',
               detail:
-                'Windows 桌面版。界面与提示词生成行为与原 HTML 页面一致。\n\n' +
-                '勾选左侧标签后，右侧会实时生成提示词。\n' +
+                'Windows 桌面版。勾选左侧标签后，右侧会实时生成提示词。\n\n' +
                 '本机 ComfyUI 生图默认地址为 http://127.0.0.1:8188，应用会同时提供 8199 代理。',
               buttons: ['确定']
             });
