@@ -1,0 +1,26 @@
+name: windows-build
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prompt-forge-windows
+          path: |
+            dist/PromptForge-*-setup.exe
+            dist/PromptForge-*-portable.exe
+          if-no-files-found: error
