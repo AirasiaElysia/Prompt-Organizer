@@ -21,8 +21,8 @@ let store;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
+    width: 1600,
+    height: 940,
     minWidth: 1180,
     minHeight: 740,
     backgroundColor: "#0b0c10",
@@ -76,6 +76,46 @@ app.whenReady().then(() => {
     });
     if (result.canceled || !result.filePath) return false;
     return store.exportData(result.filePath, payload);
+  });
+  ipcMain.handle("library:extras", () => store.extras());
+  ipcMain.handle("saves:load", () => store.loadSaves());
+  ipcMain.handle("saves:save", (_event, list) => store.saveSaves(list));
+  ipcMain.handle("image:meta", async () => {
+    const result = await dialog.showOpenDialog(mainWindow, {
+      title: "选择要反推的图片",
+      properties: ["openFile"],
+      filters: [{ name: "图片", extensions: ["png", "jpg", "jpeg", "webp"] }],
+    });
+    if (result.canceled || !result.filePaths[0]) return null;
+    return store.readImageMeta(result.filePaths[0]);
+  });
+  ipcMain.handle("net:request", async (_event, payload) => {
+    const url = String(payload?.url || "");
+    if (!/^https?:\/\//i.test(url)) throw new Error("只允许 http/https 地址");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Number(payload?.timeout) || 12000);
+    try {
+      const response = await net.fetch(url, {
+        method: payload?.method || "GET",
+        headers: payload?.headers || {},
+        body: payload?.body,
+        signal: controller.signal,
+      });
+      if (payload?.binary) {
+        const buf = Buffer.from(await response.arrayBuffer());
+        return {
+          ok: response.ok,
+          status: response.status,
+          contentType: response.headers.get("content-type") || "application/octet-stream",
+          base64: buf.toString("base64"),
+          text: "",
+        };
+      }
+      const text = await response.text();
+      return { ok: response.ok, status: response.status, text };
+    } finally {
+      clearTimeout(timer);
+    }
   });
   ipcMain.handle("data:import", async () => {
     const result = await dialog.showOpenDialog(mainWindow, {

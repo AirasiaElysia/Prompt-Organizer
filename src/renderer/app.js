@@ -1,3 +1,33 @@
+const ORDER_IDS = [
+  "style",
+  "artist",
+  "base",
+  "body",
+  "hair",
+  "face",
+  "expression",
+  "clothing",
+  "accessory",
+  "pose",
+  "props",
+  "environment",
+  "weather",
+  "lighting",
+  "camera",
+  "composition",
+  "text",
+];
+
+const settings = {
+  showNsfw: false,
+  syntax: "sd",
+  escape: true,
+  autoOrder: true,
+  randomN: 8,
+  autosave: true,
+  autoTr: true,
+};
+
 const state = {
   categories: [],
   prompts: [],
@@ -12,6 +42,7 @@ const state = {
   pendingImagePath: null,
   pendingImagePreview: "",
   clearImage: false,
+  appliedChars: [],
 };
 
 const els = {
@@ -46,6 +77,15 @@ const els = {
   parseInput: document.getElementById("parseInput"),
   settingsModal: document.getElementById("settingsModal"),
   setTheme: document.getElementById("setTheme"),
+  setNsfw: document.getElementById("setNsfw"),
+  setSyntax: document.getElementById("setSyntax"),
+  setRandom: document.getElementById("setRandom"),
+  setAutosave: document.getElementById("setAutosave"),
+  setAutoTr: document.getElementById("setAutoTr"),
+  syntax: document.getElementById("syntax"),
+  chkEscape: document.getElementById("chkEscape"),
+  chkOrder: document.getElementById("chkOrder"),
+  charChip: document.getElementById("charChip"),
   toast: document.getElementById("toast"),
 };
 
@@ -61,6 +101,69 @@ async function persist() {
   applyData(data);
 }
 
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("pg_settings") || "null");
+    if (saved && typeof saved === "object") Object.assign(settings, saved);
+  } catch {
+    /* ignore */
+  }
+  settings.showNsfw = Boolean(settings.showNsfw);
+  settings.syntax = ["sd", "nai", "plain"].includes(settings.syntax) ? settings.syntax : "sd";
+  settings.escape = settings.escape !== false;
+  settings.autoOrder = settings.autoOrder !== false;
+  settings.randomN = Math.min(20, Math.max(2, Number(settings.randomN) || 8));
+  settings.autosave = settings.autosave !== false;
+  settings.autoTr = settings.autoTr !== false;
+  els.setNsfw.checked = settings.showNsfw;
+  els.setSyntax.value = settings.syntax;
+  els.setRandom.value = String(settings.randomN);
+  els.setAutosave.checked = settings.autosave;
+  els.setAutoTr.checked = settings.autoTr;
+  els.syntax.value = settings.syntax;
+  els.chkEscape.checked = settings.escape;
+  els.chkOrder.checked = settings.autoOrder;
+  els.chkEscape.disabled = settings.syntax !== "sd";
+}
+
+function saveSettings() {
+  localStorage.setItem("pg_settings", JSON.stringify(settings));
+}
+
+function saveSelection() {
+  if (!settings.autosave) return;
+  localStorage.setItem(
+    "pg_sel",
+    JSON.stringify({ posIds: state.posIds, negIds: state.negIds, mode: state.mode, appliedChars: state.appliedChars })
+  );
+}
+
+function loadSelection() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("pg_sel") || "null");
+    if (!saved) return;
+    state.posIds = Array.isArray(saved.posIds) ? saved.posIds : [];
+    state.negIds = Array.isArray(saved.negIds) ? saved.negIds : [];
+    state.mode = saved.mode === "neg" ? "neg" : "pos";
+    state.appliedChars = Array.isArray(saved.appliedChars) ? saved.appliedChars : [];
+  } catch {
+    /* ignore */
+  }
+}
+
+function isNsfwCategory(category) {
+  return Boolean(category?.nsfw) || String(category?.id || "").startsWith("nsfw");
+}
+
+function visibleCategories() {
+  return state.categories.filter((category) => category.id === "all" || settings.showNsfw || !isNsfwCategory(category));
+}
+
+function visibleLibraryPrompts() {
+  const allowed = new Set(visibleCategories().map((item) => item.id));
+  return state.prompts.filter((prompt) => allowed.has(prompt.categoryId) || prompt.categoryId === "all");
+}
+
 function applyData(data) {
   state.categories = data.categories || [];
   state.prompts = data.prompts || [];
@@ -68,7 +171,8 @@ function applyData(data) {
   if (state.currentId && !ids.has(state.currentId)) state.currentId = null;
   state.posIds = state.posIds.filter((id) => ids.has(id));
   state.negIds = state.negIds.filter((id) => ids.has(id));
-  els.libStat.textContent = `${state.prompts.length} 条提示词 · ${Math.max(state.categories.length - 1, 0)} 个分类`;
+  const visible = visibleLibraryPrompts();
+  els.libStat.textContent = `${visible.length} 条提示词 · ${Math.max(visibleCategories().length - 1, 0)} 个分类`;
   render();
 }
 
@@ -87,33 +191,71 @@ function activeIds() {
 function setActiveIds(ids) {
   if (state.mode === "neg") state.negIds = ids;
   else state.posIds = ids;
+  saveSelection();
 }
 
-function selectedPrompts() {
-  return activeIds()
-    .map((id) => state.prompts.find((item) => item.id === id))
-    .filter(Boolean);
+function selectedPrompts(mode = state.mode) {
+  const ids = mode === "neg" ? state.negIds : state.posIds;
+  return ids.map((id) => state.prompts.find((item) => item.id === id)).filter(Boolean);
 }
 
 function fragmentOf(prompt) {
-  const content = String(prompt.content || "").trim();
+  let content = String(prompt.content || "").trim();
   const weight = Number(prompt.weight || 1);
   if (!content) return "";
+  if (settings.syntax === "plain") {
+    const weighted = content.match(/^\((.+):([\d.]+)\)$/);
+    return weighted ? weighted[1] : content;
+  }
+  if (settings.syntax === "nai") {
+    if (weight > 1.001) {
+      const n = Math.min(8, Math.max(1, Math.round((weight - 1) / 0.05)));
+      return `${"{".repeat(n)}${content}${"}".repeat(n)}`;
+    }
+    if (weight < 0.999) {
+      const n = Math.min(8, Math.max(1, Math.round((1 - weight) / 0.05)));
+      return `${"[".repeat(n)}${content}${"]".repeat(n)}`;
+    }
+    return content;
+  }
+  if (settings.escape && !/\([^)]+:\s*\d/.test(content)) {
+    content = content.replace(/[()[\]]/g, (mark) => `\\${mark}`);
+  }
   if (!weight || Math.abs(weight - 1) < 0.001) return content;
   if (/\([^)]+:\s*\d/.test(content)) return content;
   return `(${content}:${Number(weight.toFixed(2))})`;
+}
+
+function rankOf(prompt) {
+  const index = ORDER_IDS.indexOf(prompt.categoryId);
+  if (prompt.categoryId === "negative") return 5;
+  if (index >= 0) return 10 + index * 10;
+  return 999;
+}
+
+function orderedSelected(mode = state.mode) {
+  const items = selectedPrompts(mode);
+  if (!settings.autoOrder) return items;
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => rankOf(a.item) - rankOf(b.item) || a.index - b.index)
+    .map((entry) => entry.item);
+}
+
+function outputText(mode = state.mode) {
+  return window.joinComfyPrompts(orderedSelected(mode).map(fragmentOf));
 }
 
 function toast(message) {
   els.toast.textContent = message;
   els.toast.classList.add("show");
   clearTimeout(els.toast._timer);
-  els.toast._timer = setTimeout(() => els.toast.classList.remove("show"), 1600);
+  els.toast._timer = setTimeout(() => els.toast.classList.remove("show"), 1800);
 }
 
 function visiblePrompts() {
   const query = state.query.trim().toLowerCase();
-  return state.prompts.filter((prompt) => {
+  return visibleLibraryPrompts().filter((prompt) => {
     const inCategory = state.categoryId === "all" || prompt.categoryId === state.categoryId;
     if (!query) return inCategory;
     const haystack = [prompt.title, prompt.zh, prompt.content, ...(prompt.tags || []), categoryName(prompt.categoryId)]
@@ -125,11 +267,9 @@ function visiblePrompts() {
 
 function renderCategories() {
   els.categoryList.innerHTML = "";
-  for (const category of state.categories) {
-    const count =
-      category.id === "all"
-        ? state.prompts.length
-        : state.prompts.filter((item) => item.categoryId === category.id).length;
+  const visible = visibleLibraryPrompts();
+  for (const category of visibleCategories()) {
+    const count = category.id === "all" ? visible.length : visible.filter((item) => item.categoryId === category.id).length;
     const button = document.createElement("button");
     button.type = "button";
     button.className = `cat-item${category.id === state.categoryId ? " active" : ""}`;
@@ -214,7 +354,7 @@ function renderGrid() {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(prompt);
     }
-    for (const category of state.categories.filter((item) => item.id !== "all")) {
+    for (const category of visibleCategories().filter((item) => item.id !== "all")) {
       const list = groups.get(category.id);
       if (!list?.length) continue;
       const title = document.createElement("div");
@@ -253,11 +393,32 @@ function renderPreview() {
   els.previewContent.textContent = prompt.content;
 }
 
+function renderCharChips() {
+  els.charChip.innerHTML = "";
+  els.charChip.classList.toggle("hidden", !state.appliedChars.length);
+  state.appliedChars.forEach((item) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "char-chip";
+    chip.textContent = `${item.name} ⨯`;
+    chip.addEventListener("click", () => {
+      state.appliedChars = state.appliedChars.filter((entry) => entry.tag !== item.tag);
+      item.ids.forEach((id) => {
+        state.posIds = state.posIds.filter((pid) => pid !== id);
+      });
+      saveSelection();
+      render();
+    });
+    els.charChip.appendChild(chip);
+  });
+}
+
 function renderJoin() {
   document.querySelectorAll("#modeSeg button").forEach((button) => {
     button.classList.toggle("active", button.dataset.mode === state.mode);
   });
-  const items = selectedPrompts();
+  renderCharChips();
+  const items = orderedSelected();
   els.selectedCount.textContent = `${items.length} 个标签`;
   els.selectedList.innerHTML = "";
   if (!items.length) {
@@ -299,7 +460,7 @@ function renderJoin() {
     });
     els.selectedList.appendChild(row);
   });
-  els.joinedText.value = window.joinComfyPrompts(items.map(fragmentOf));
+  els.joinedText.value = outputText();
 }
 
 function toggleSelected(id, force) {
@@ -319,6 +480,7 @@ function toggleSelected(id, force) {
 }
 
 function moveSelected(id, delta) {
+  if (settings.autoOrder) return;
   const ids = [...activeIds()];
   const index = ids.indexOf(id);
   const next = index + delta;
@@ -338,7 +500,7 @@ function changeWeight(id, delta) {
 
 function renderEditorCategories() {
   els.fieldCategory.innerHTML = "";
-  for (const category of state.categories.filter((item) => item.id !== "all")) {
+  for (const category of visibleCategories().filter((item) => item.id !== "all")) {
     const option = document.createElement("option");
     option.value = category.id;
     option.textContent = category.name;
@@ -370,17 +532,14 @@ function openEditor(prompt) {
   els.fieldZh.value = prompt?.zh || "";
   renderEditorCategories();
   els.fieldCategory.value =
-    prompt?.categoryId || (state.categoryId !== "all" ? state.categoryId : state.categories.find((item) => item.id !== "all")?.id || "");
+    prompt?.categoryId || (state.categoryId !== "all" ? state.categoryId : visibleCategories().find((item) => item.id !== "all")?.id || "");
   renderEditorPreview();
   els.editorModal.classList.remove("hidden");
   els.fieldTitle.focus();
 }
 
 function closeModals() {
-  els.editorModal.classList.add("hidden");
-  els.categoryModal.classList.add("hidden");
-  els.parseModal.classList.add("hidden");
-  els.settingsModal.classList.add("hidden");
+  document.querySelectorAll(".modal").forEach((modal) => modal.classList.add("hidden"));
 }
 
 function fileUrl(filePath) {
@@ -461,6 +620,7 @@ async function deleteCurrent() {
   state.posIds = state.posIds.filter((id) => id !== prompt.id);
   state.negIds = state.negIds.filter((id) => id !== prompt.id);
   state.currentId = null;
+  saveSelection();
   await persist();
 }
 
@@ -498,6 +658,17 @@ function applyTheme(theme) {
   els.setTheme.value = next;
 }
 
+function findPromptByText(text) {
+  const bare = String(text || "")
+    .replace(/^\(+|\)+$/g, "")
+    .replace(/[{}\[\]]/g, "")
+    .replace(/:[\d.]+$/, "")
+    .replace(/\\([()[\]])/g, "$1")
+    .trim()
+    .toLowerCase();
+  return state.prompts.find((item) => item.content.trim().toLowerCase() === bare || item.content.trim().toLowerCase() === String(text).trim().toLowerCase());
+}
+
 function parsePromptText(text) {
   const pieces = String(text || "")
     .split(",")
@@ -505,8 +676,7 @@ function parsePromptText(text) {
     .filter(Boolean);
   let matched = 0;
   for (const piece of pieces) {
-    const bare = piece.replace(/^\(+|\)+$/g, "").replace(/:[\d.]+$/, "").trim().toLowerCase();
-    const prompt = state.prompts.find((item) => item.content.trim().toLowerCase() === bare || item.content.trim().toLowerCase() === piece.toLowerCase());
+    const prompt = findPromptByText(piece);
     if (!prompt) continue;
     state.currentId = prompt.id;
     if (prompt.categoryId === "negative") state.mode = "neg";
@@ -519,18 +689,23 @@ function parsePromptText(text) {
   toast(matched ? `已勾选 ${matched} 条提示词` : "没有识别到词库中的提示词");
 }
 
-function randomCombo() {
-  const picks = [];
-  for (const category of state.categories.filter((item) => item.id !== "all" && item.id !== "negative")) {
-    const list = state.prompts.filter((item) => item.categoryId === category.id);
-    if (!list.length) continue;
-    picks.push(list[Math.floor(Math.random() * list.length)]);
-  }
-  state.mode = "pos";
-  state.posIds = picks.slice(0, 8).map((item) => item.id);
-  state.currentId = state.posIds[0] || null;
-  render();
-  toast("已随机组合一组提示词");
+async function addCustomPrompt(content, zh, categoryId = "extra") {
+  const id = await window.promptApi.newId();
+  const next = {
+    id,
+    title: zh || content,
+    zh: zh || "",
+    content,
+    categoryId: state.categories.some((item) => item.id === categoryId) ? categoryId : state.categories.find((item) => item.id !== "all")?.id,
+    tags: [],
+    imageName: "",
+    imageUrl: "",
+    weight: 1,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  state.prompts.unshift(next);
+  return next;
 }
 
 function render() {
@@ -538,6 +713,29 @@ function render() {
   renderGrid();
   renderPreview();
   renderJoin();
+}
+
+function syncOutputControls() {
+  settings.syntax = els.syntax.value;
+  settings.escape = els.chkEscape.checked;
+  settings.autoOrder = els.chkOrder.checked;
+  els.chkEscape.disabled = settings.syntax !== "sd";
+  els.setSyntax.value = settings.syntax;
+  saveSettings();
+  renderJoin();
+}
+
+async function exportLibrary() {
+  const ok = await window.promptApi.exportData(persistable());
+  if (ok) toast("已导出提示词库");
+}
+
+async function importLibrary() {
+  const data = await window.promptApi.importData();
+  if (data) {
+    applyData(data);
+    toast("已导入提示词库");
+  }
 }
 
 function bind() {
@@ -560,6 +758,8 @@ function bind() {
   });
   document.getElementById("clearSelectedBtn").addEventListener("click", () => {
     setActiveIds([]);
+    if (state.mode === "pos") state.appliedChars = [];
+    saveSelection();
     render();
   });
   document.getElementById("copyJoinedBtn").addEventListener("click", async () => {
@@ -574,6 +774,7 @@ function bind() {
   document.querySelectorAll("#modeSeg button").forEach((button) => {
     button.addEventListener("click", () => {
       state.mode = button.dataset.mode;
+      saveSelection();
       render();
     });
   });
@@ -601,20 +802,51 @@ function bind() {
     els.parseInput.value = "";
     els.parseModal.classList.remove("hidden");
   });
-  document.getElementById("randomBtn").addEventListener("click", randomCombo);
   document.getElementById("settingsBtn").addEventListener("click", () => els.settingsModal.classList.remove("hidden"));
-  document.getElementById("exportBtn").addEventListener("click", async () => {
-    const ok = await window.promptApi.exportData(persistable());
-    if (ok) toast("已导出提示词库");
-  });
-  document.getElementById("importBtn").addEventListener("click", async () => {
-    const data = await window.promptApi.importData();
-    if (data) {
-      applyData(data);
-      toast("已导入提示词库");
-    }
+  document.getElementById("exportBtn").addEventListener("click", () => exportLibrary().catch((error) => window.alert(error.message)));
+  document.getElementById("exportBtn2").addEventListener("click", () => exportLibrary().catch((error) => window.alert(error.message)));
+  document.getElementById("importBtn").addEventListener("click", () => importLibrary().catch((error) => window.alert(error.message)));
+  document.getElementById("importBtn2").addEventListener("click", () => importLibrary().catch((error) => window.alert(error.message)));
+  document.getElementById("resetBtn").addEventListener("click", async () => {
+    if (!window.confirm("清空所有已选、自定义标签与设置？此操作不可撤销。")) return;
+    state.posIds = [];
+    state.negIds = [];
+    state.appliedChars = [];
+    state.prompts = state.prompts.filter((item) => item.library);
+    localStorage.removeItem("pg_sel");
+    localStorage.removeItem("pg_settings");
+    saveSelection();
+    await persist();
+    toast("已清空已选与自定义内容");
   });
   els.setTheme.addEventListener("change", () => applyTheme(els.setTheme.value));
+  els.setNsfw.addEventListener("change", () => {
+    settings.showNsfw = els.setNsfw.checked;
+    if (!settings.showNsfw && String(state.categoryId).startsWith("nsfw")) state.categoryId = "all";
+    saveSettings();
+    applyData({ categories: state.categories, prompts: state.prompts });
+  });
+  els.setSyntax.addEventListener("change", () => {
+    els.syntax.value = els.setSyntax.value;
+    syncOutputControls();
+  });
+  els.setRandom.addEventListener("change", () => {
+    settings.randomN = Math.min(20, Math.max(2, Number(els.setRandom.value) || 8));
+    els.setRandom.value = String(settings.randomN);
+    saveSettings();
+  });
+  els.setAutosave.addEventListener("change", () => {
+    settings.autosave = els.setAutosave.checked;
+    saveSettings();
+    saveSelection();
+  });
+  els.setAutoTr.addEventListener("change", () => {
+    settings.autoTr = els.setAutoTr.checked;
+    saveSettings();
+  });
+  els.syntax.addEventListener("change", syncOutputControls);
+  els.chkEscape.addEventListener("change", syncOutputControls);
+  els.chkOrder.addEventListener("change", syncOutputControls);
   els.editorForm.addEventListener("submit", (event) => saveEditor(event).catch((error) => window.alert(error.message)));
   els.categoryForm.addEventListener("submit", (event) => saveCategory(event).catch((error) => window.alert(error.message)));
   document.getElementById("parseForm").addEventListener("submit", (event) => {
@@ -633,10 +865,34 @@ function bind() {
 
 async function boot() {
   applyTheme(localStorage.getItem("pg_theme") || "dark");
+  loadSettings();
+  loadSelection();
   bind();
   const data = await window.promptApi.load();
   applyData(data);
 }
+
+window.forgeApp = {
+  state,
+  settings,
+  persist,
+  persistable,
+  applyData,
+  render,
+  toast,
+  closeModals,
+  findPromptByText,
+  parsePromptText,
+  addCustomPrompt,
+  selectedPrompts,
+  orderedSelected,
+  outputText,
+  setActiveIds,
+  saveSelection,
+  visibleCategories,
+  visibleLibraryPrompts,
+  isNsfwCategory,
+};
 
 boot().catch((error) => {
   document.body.innerHTML = `<pre style="padding:24px;color:#fff">启动失败：${error.message}</pre>`;

@@ -4,6 +4,7 @@
       "id": "style",
       "name": "质量与风格",
       "icon": "✦",
+      "nsfw": false,
       "tags": [
         {
           "en": "score_9",
@@ -315,6 +316,7 @@
       "id": "artist",
       "name": "画师风格",
       "icon": "🎨",
+      "nsfw": false,
       "tags": [
         {
           "en": "wlop",
@@ -625,10 +627,6 @@
           "zh": "手冢治虫"
         },
         {
-          "en": "shotaro ishinomori",
-          "zh": "石森章太郎"
-        },
-        {
           "en": "fujiko fujio",
           "zh": "藤子不二雄"
         },
@@ -746,6 +744,7 @@
       "id": "composition",
       "name": "构图与取景",
       "icon": "🖼",
+      "nsfw": false,
       "tags": [
         {
           "en": "portrait",
@@ -1045,6 +1044,7 @@
       "id": "camera",
       "name": "镜头与渲染",
       "icon": "📷",
+      "nsfw": false,
       "tags": [
         {
           "en": "depth of field",
@@ -1248,6 +1248,7 @@
       "id": "lighting",
       "name": "光影与氛围",
       "icon": "💡",
+      "nsfw": false,
       "tags": [
         {
           "en": "cinematic lighting",
@@ -1567,6 +1568,7 @@
       "id": "base",
       "name": "人物基础",
       "icon": "👤",
+      "nsfw": false,
       "tags": [
         {
           "en": "1girl",
@@ -1615,14 +1617,6 @@
         {
           "en": "mature male",
           "zh": "成熟男性"
-        },
-        {
-          "en": "child",
-          "zh": "儿童"
-        },
-        {
-          "en": "teen",
-          "zh": "青少年"
         },
         {
           "en": "adult",
@@ -1737,10 +1731,6 @@
           "zh": "偶像"
         },
         {
-          "en": "schoolgirl",
-          "zh": "女学生"
-        },
-        {
           "en": "office lady",
           "zh": "职业女性"
         },
@@ -1789,10 +1779,6 @@
           "zh": "运动员"
         },
         {
-          "en": "student",
-          "zh": "学生"
-        },
-        {
           "en": "teacher",
           "zh": "教师"
         },
@@ -1810,6 +1796,7 @@
       "id": "body",
       "name": "身材体型",
       "icon": "📐",
+      "nsfw": false,
       "tags": [
         {
           "en": "petite",
@@ -2045,6 +2032,7 @@
       "id": "pose",
       "name": "姿势动作",
       "icon": "🤸",
+      "nsfw": false,
       "tags": [
         {
           "en": "standing",
@@ -2568,6 +2556,7 @@
       "id": "expression",
       "name": "表情情绪",
       "icon": "😊",
+      "nsfw": false,
       "tags": [
         {
           "en": "happy",
@@ -3019,6 +3008,7 @@
       "id": "hair",
       "name": "发型发色",
       "icon": "💇",
+      "nsfw": false,
       "tags": [
         {
           "en": "long hair",
@@ -3518,6 +3508,7 @@
       "id": "face",
       "name": "面部特征",
       "icon": "👁️",
+      "nsfw": false,
       "tags": [
         {
           "en": "green eyes",
@@ -3941,6 +3932,7 @@
       "id": "clothing",
       "name": "服饰",
       "icon": "👗",
+      "nsfw": false,
       "tags": [
         {
           "en": "white shirt",
@@ -4676,6 +4668,7 @@
       "id": "accessory",
       "name": "配饰",
       "icon": "🎀",
+      "nsfw": false,
       "tags": [
         {
           "en": "hair rings",
@@ -4955,6 +4948,7 @@
       "id": "environment",
       "name": "场景",
       "icon": "🏙️",
+      "nsfw": false,
       "tags": [
         {
           "en": "bedroom",
@@ -5526,6 +5520,7 @@
       "id": "weather",
       "name": "天气",
       "icon": "🌤️",
+      "nsfw": false,
       "tags": [
         {
           "en": "summer",
@@ -5765,6 +5760,7 @@
       "id": "props",
       "name": "道具",
       "icon": "🎒",
+      "nsfw": false,
       "tags": [
         {
           "en": "electric fan",
@@ -6436,6 +6432,7 @@
       "id": "negative",
       "name": "负面",
       "icon": "⛔",
+      "nsfw": false,
       "tags": [
         {
           "en": "lowres",
@@ -6919,6 +6916,7 @@
       "id": "extra",
       "name": "服饰与道具（补充）",
       "icon": "👗",
+      "nsfw": false,
       "tags": [
         {
           "en": "white dress",
@@ -7162,6 +7160,7 @@
       "id": "text",
       "name": "文本提示词",
       "icon": "📝",
+      "nsfw": false,
       "tags": [
         {
           "en": "raising both hands above head making a peace sign",
@@ -7682,6 +7681,2414 @@
         {
           "en": "glowing screen lighting the face from below",
           "zh": "屏幕的光从下方照亮脸庞"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_nude",
+      "name": "成人·裸露与身体",
+      "icon": "🔞",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "completely nude",
+          "zh": "全裸"
+        },
+        {
+          "en": "naked",
+          "zh": "赤身"
+        },
+        {
+          "en": "nudity",
+          "zh": "裸露"
+        },
+        {
+          "en": "topless",
+          "zh": "上半身赤裸"
+        },
+        {
+          "en": "bottomless",
+          "zh": "下半身赤裸"
+        },
+        {
+          "en": "no bra",
+          "zh": "未穿胸罩"
+        },
+        {
+          "en": "no panties",
+          "zh": "未穿内裤"
+        },
+        {
+          "en": "undressing",
+          "zh": "正在脱衣"
+        },
+        {
+          "en": "partially undressed",
+          "zh": "半脱"
+        },
+        {
+          "en": "bare breasts",
+          "zh": "裸露乳房"
+        },
+        {
+          "en": "bare back",
+          "zh": "裸背"
+        },
+        {
+          "en": "bare ass",
+          "zh": "裸臀"
+        },
+        {
+          "en": "exposed breasts",
+          "zh": "露出乳房"
+        },
+        {
+          "en": "exposed ass",
+          "zh": "露出臀部"
+        },
+        {
+          "en": "exposed pussy",
+          "zh": "露出私处"
+        },
+        {
+          "en": "exposed penis",
+          "zh": "露出阴茎"
+        },
+        {
+          "en": "nipples",
+          "zh": "乳头"
+        },
+        {
+          "en": "erect nipples",
+          "zh": "挺立乳头"
+        },
+        {
+          "en": "areola",
+          "zh": "乳晕"
+        },
+        {
+          "en": "large areola",
+          "zh": "大乳晕"
+        },
+        {
+          "en": "puffy nipples",
+          "zh": "凸起乳头"
+        },
+        {
+          "en": "inverted nipples",
+          "zh": "凹陷乳头"
+        },
+        {
+          "en": "pussy",
+          "zh": "女性私处"
+        },
+        {
+          "en": "vulva",
+          "zh": "外阴"
+        },
+        {
+          "en": "labia",
+          "zh": "阴唇"
+        },
+        {
+          "en": "clitoris",
+          "zh": "阴蒂"
+        },
+        {
+          "en": "pubic hair",
+          "zh": "阴毛"
+        },
+        {
+          "en": "shaved pussy",
+          "zh": "剃毛"
+        },
+        {
+          "en": "penis",
+          "zh": "阴茎"
+        },
+        {
+          "en": "testicles",
+          "zh": "睾丸"
+        },
+        {
+          "en": "foreskin",
+          "zh": "包皮"
+        },
+        {
+          "en": "uncut",
+          "zh": "未割包皮"
+        },
+        {
+          "en": "flaccid",
+          "zh": "未勃起"
+        },
+        {
+          "en": "erect",
+          "zh": "勃起"
+        },
+        {
+          "en": "spread legs",
+          "zh": "张开双腿"
+        },
+        {
+          "en": "spread pussy",
+          "zh": "掰开私处"
+        },
+        {
+          "en": "spread ass",
+          "zh": "掰开臀部"
+        },
+        {
+          "en": "gaping",
+          "zh": "张开的"
+        },
+        {
+          "en": "underboob",
+          "zh": "下乳"
+        },
+        {
+          "en": "sideboob",
+          "zh": "侧乳"
+        },
+        {
+          "en": "cleavage",
+          "zh": "乳沟"
+        },
+        {
+          "en": "deep cleavage",
+          "zh": "深乳沟"
+        },
+        {
+          "en": "perky breasts",
+          "zh": "挺翘乳房"
+        },
+        {
+          "en": "saggy breasts",
+          "zh": "下垂乳房"
+        },
+        {
+          "en": "breasts",
+          "zh": "乳房"
+        },
+        {
+          "en": "chest",
+          "zh": "胸部"
+        },
+        {
+          "en": "ass",
+          "zh": "臀部"
+        },
+        {
+          "en": "huge ass",
+          "zh": "巨臀"
+        },
+        {
+          "en": "butt",
+          "zh": "屁股"
+        },
+        {
+          "en": "cameltoe",
+          "zh": "骆驼趾"
+        },
+        {
+          "en": "groin",
+          "zh": "胯部"
+        },
+        {
+          "en": "crotch",
+          "zh": "裆部"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_sex",
+      "name": "成人·性行为",
+      "icon": "💞",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "sex",
+          "zh": "性交"
+        },
+        {
+          "en": "vaginal",
+          "zh": "阴道性交"
+        },
+        {
+          "en": "anal",
+          "zh": "肛交"
+        },
+        {
+          "en": "oral",
+          "zh": "口交"
+        },
+        {
+          "en": "fellatio",
+          "zh": "吮吸"
+        },
+        {
+          "en": "blowjob",
+          "zh": "口活"
+        },
+        {
+          "en": "deepthroat",
+          "zh": "深喉"
+        },
+        {
+          "en": "irrumatio",
+          "zh": "主动抽插口"
+        },
+        {
+          "en": "cunnilingus",
+          "zh": "舔阴"
+        },
+        {
+          "en": "anilingus",
+          "zh": "舔肛"
+        },
+        {
+          "en": "rimming",
+          "zh": "舔肛"
+        },
+        {
+          "en": "fingering",
+          "zh": "手指插入"
+        },
+        {
+          "en": "masturbation",
+          "zh": "自慰"
+        },
+        {
+          "en": "mutual masturbation",
+          "zh": "互相自慰"
+        },
+        {
+          "en": "handjob",
+          "zh": "手交"
+        },
+        {
+          "en": "footjob",
+          "zh": "足交"
+        },
+        {
+          "en": "thighjob",
+          "zh": "腿交"
+        },
+        {
+          "en": "paizuri",
+          "zh": "乳交"
+        },
+        {
+          "en": "titfuck",
+          "zh": "乳交"
+        },
+        {
+          "en": "mammary intercourse",
+          "zh": "乳交"
+        },
+        {
+          "en": "intercrural",
+          "zh": "腿交"
+        },
+        {
+          "en": "tribadism",
+          "zh": "磨豆腐"
+        },
+        {
+          "en": "scissoring",
+          "zh": "剪刀式"
+        },
+        {
+          "en": "grinding",
+          "zh": "磨蹭"
+        },
+        {
+          "en": "dry humping",
+          "zh": "隔衣磨蹭"
+        },
+        {
+          "en": "frotting",
+          "zh": "阴茎摩擦"
+        },
+        {
+          "en": "docking",
+          "zh": "对接"
+        },
+        {
+          "en": "missionary",
+          "zh": "传教士"
+        },
+        {
+          "en": "cowgirl position",
+          "zh": "骑乘"
+        },
+        {
+          "en": "reverse cowgirl",
+          "zh": "反向骑乘"
+        },
+        {
+          "en": "doggystyle",
+          "zh": "后入"
+        },
+        {
+          "en": "standing sex",
+          "zh": "站立"
+        },
+        {
+          "en": "against wall",
+          "zh": "贴墙"
+        },
+        {
+          "en": "spooning",
+          "zh": "侧卧"
+        },
+        {
+          "en": "prone bone",
+          "zh": "趴伏后入"
+        },
+        {
+          "en": "mating press",
+          "zh": "屈曲压制"
+        },
+        {
+          "en": "full nelson",
+          "zh": "全尼尔森"
+        },
+        {
+          "en": "piledriver",
+          "zh": "倒立"
+        },
+        {
+          "en": "suspended congress",
+          "zh": "抱举"
+        },
+        {
+          "en": "leg lift",
+          "zh": "抬腿"
+        },
+        {
+          "en": "spread legs pose",
+          "zh": "张腿"
+        },
+        {
+          "en": "sitting on lap",
+          "zh": "坐在腿上"
+        },
+        {
+          "en": "bouncing",
+          "zh": "上下起伏"
+        },
+        {
+          "en": "thrusting",
+          "zh": "抽送"
+        },
+        {
+          "en": "penetration",
+          "zh": "插入"
+        },
+        {
+          "en": "double penetration",
+          "zh": "双重插入"
+        },
+        {
+          "en": "triple penetration",
+          "zh": "三重插入"
+        },
+        {
+          "en": "spitroast",
+          "zh": "前后夹击"
+        },
+        {
+          "en": "group sex",
+          "zh": "群交"
+        },
+        {
+          "en": "threesome",
+          "zh": "三人行"
+        },
+        {
+          "en": "mmf threesome",
+          "zh": "两男一女"
+        },
+        {
+          "en": "ffm threesome",
+          "zh": "两女一男"
+        },
+        {
+          "en": "foursome",
+          "zh": "四人"
+        },
+        {
+          "en": "orgy",
+          "zh": "群交派对"
+        },
+        {
+          "en": "gangbang",
+          "zh": "轮番"
+        },
+        {
+          "en": "bukkake",
+          "zh": "群体颜射"
+        },
+        {
+          "en": "harem",
+          "zh": "后宫"
+        },
+        {
+          "en": "sex from behind",
+          "zh": "背后式"
+        },
+        {
+          "en": "rough sex",
+          "zh": "粗暴性爱"
+        },
+        {
+          "en": "gentle sex",
+          "zh": "温柔性爱"
+        },
+        {
+          "en": "quickie",
+          "zh": "野战速战"
+        },
+        {
+          "en": "clothed sex",
+          "zh": "穿衣性爱"
+        },
+        {
+          "en": "undressing partner",
+          "zh": "脱对方衣"
+        },
+        {
+          "en": "breast sucking",
+          "zh": "吸乳"
+        },
+        {
+          "en": "nipple play",
+          "zh": "乳头刺激"
+        },
+        {
+          "en": "breast grab",
+          "zh": "抓乳"
+        },
+        {
+          "en": "ass grab",
+          "zh": "抓臀"
+        },
+        {
+          "en": "spanking",
+          "zh": "打屁股"
+        },
+        {
+          "en": "choking",
+          "zh": "掐脖"
+        },
+        {
+          "en": "hair pulling",
+          "zh": "抓头发"
+        },
+        {
+          "en": "biting",
+          "zh": "咬"
+        },
+        {
+          "en": "hickey",
+          "zh": "吻痕"
+        },
+        {
+          "en": "foreplay",
+          "zh": "前戏"
+        },
+        {
+          "en": "afterglow",
+          "zh": "事后余韵"
+        },
+        {
+          "en": "after sex",
+          "zh": "事后"
+        },
+        {
+          "en": "post-coital",
+          "zh": "事毕"
+        },
+        {
+          "en": "kissing",
+          "zh": "接吻"
+        },
+        {
+          "en": "french kiss",
+          "zh": "舌吻"
+        },
+        {
+          "en": "make out",
+          "zh": "亲热"
+        },
+        {
+          "en": "eye contact during sex",
+          "zh": "对视"
+        },
+        {
+          "en": "mounting",
+          "zh": "压上去"
+        },
+        {
+          "en": "pinning down",
+          "zh": "按住"
+        },
+        {
+          "en": "wrists held",
+          "zh": "被按住手腕"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_fluid",
+      "name": "成人·体液与痕迹",
+      "icon": "💧",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "cum",
+          "zh": "精液"
+        },
+        {
+          "en": "cum on body",
+          "zh": "身上精液"
+        },
+        {
+          "en": "cum on face",
+          "zh": "脸上精液"
+        },
+        {
+          "en": "cum on breasts",
+          "zh": "胸上精液"
+        },
+        {
+          "en": "cum in pussy",
+          "zh": "内射"
+        },
+        {
+          "en": "creampie",
+          "zh": "中出"
+        },
+        {
+          "en": "cum overflow",
+          "zh": "溢出"
+        },
+        {
+          "en": "cum dripping",
+          "zh": "精液滴落"
+        },
+        {
+          "en": "cum string",
+          "zh": "精液拉丝"
+        },
+        {
+          "en": "precum",
+          "zh": "前液"
+        },
+        {
+          "en": "excessive cum",
+          "zh": "大量精液"
+        },
+        {
+          "en": "facial",
+          "zh": "面部射精"
+        },
+        {
+          "en": "semen",
+          "zh": "精液"
+        },
+        {
+          "en": "squirt",
+          "zh": "潮吹"
+        },
+        {
+          "en": "female ejaculation",
+          "zh": "女性射精"
+        },
+        {
+          "en": "pussy juice",
+          "zh": "爱液"
+        },
+        {
+          "en": "love juice",
+          "zh": "蜜液"
+        },
+        {
+          "en": "dripping wet",
+          "zh": "湿透"
+        },
+        {
+          "en": "wet",
+          "zh": "湿润"
+        },
+        {
+          "en": "soaked",
+          "zh": "浸湿"
+        },
+        {
+          "en": "overflowing",
+          "zh": "满溢"
+        },
+        {
+          "en": "saliva",
+          "zh": "唾液"
+        },
+        {
+          "en": "spit",
+          "zh": "口水"
+        },
+        {
+          "en": "sweat",
+          "zh": "汗水"
+        },
+        {
+          "en": "sweaty",
+          "zh": "大汗"
+        },
+        {
+          "en": "glistening",
+          "zh": "泛光"
+        },
+        {
+          "en": "lubricated",
+          "zh": "润滑"
+        },
+        {
+          "en": "lotion",
+          "zh": "乳液"
+        },
+        {
+          "en": "oiled",
+          "zh": "涂油"
+        },
+        {
+          "en": "wet clothes",
+          "zh": "湿衣"
+        },
+        {
+          "en": "transparent clothes",
+          "zh": "透明衣"
+        },
+        {
+          "en": "sticky",
+          "zh": "黏腻"
+        },
+        {
+          "en": "stained",
+          "zh": "污渍"
+        },
+        {
+          "en": "bodily fluids",
+          "zh": "体液"
+        },
+        {
+          "en": "milk",
+          "zh": "乳汁"
+        },
+        {
+          "en": "lactation",
+          "zh": "泌乳"
+        },
+        {
+          "en": "breast milk",
+          "zh": "母乳"
+        },
+        {
+          "en": "squirting",
+          "zh": "喷射"
+        },
+        {
+          "en": "gushing",
+          "zh": "涌出"
+        },
+        {
+          "en": "dripping",
+          "zh": "滴落"
+        },
+        {
+          "en": "wet pussy",
+          "zh": "湿穴"
+        },
+        {
+          "en": "juices",
+          "zh": "汁液"
+        },
+        {
+          "en": "used condom",
+          "zh": "用过的套"
+        },
+        {
+          "en": "condom",
+          "zh": "安全套"
+        },
+        {
+          "en": "no condom",
+          "zh": "无套"
+        },
+        {
+          "en": "pulling out",
+          "zh": "抽出"
+        },
+        {
+          "en": "kiss mark",
+          "zh": "唇印"
+        },
+        {
+          "en": "lipstick mark",
+          "zh": "口红印"
+        },
+        {
+          "en": "handprint",
+          "zh": "手印"
+        },
+        {
+          "en": "red marks",
+          "zh": "红痕"
+        },
+        {
+          "en": "after sex fluids",
+          "zh": "事后痕迹"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_kink",
+      "name": "成人·恋物与束缚",
+      "icon": "⛓️",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "bondage",
+          "zh": "束缚"
+        },
+        {
+          "en": "shibari",
+          "zh": "绳缚"
+        },
+        {
+          "en": "rope",
+          "zh": "绳索"
+        },
+        {
+          "en": "rope bondage",
+          "zh": "绳绑"
+        },
+        {
+          "en": "tied up",
+          "zh": "被绑"
+        },
+        {
+          "en": "bound arms",
+          "zh": "绑臂"
+        },
+        {
+          "en": "bound legs",
+          "zh": "绑腿"
+        },
+        {
+          "en": "spreader bar",
+          "zh": "分腿杆"
+        },
+        {
+          "en": "handcuffs",
+          "zh": "手铐"
+        },
+        {
+          "en": "shackles",
+          "zh": "镣铐"
+        },
+        {
+          "en": "collar",
+          "zh": "项圈"
+        },
+        {
+          "en": "leash",
+          "zh": "牵引绳"
+        },
+        {
+          "en": "dog collar",
+          "zh": "狗项圈"
+        },
+        {
+          "en": "gag",
+          "zh": "口塞"
+        },
+        {
+          "en": "ball gag",
+          "zh": "口球"
+        },
+        {
+          "en": "blindfold",
+          "zh": "蒙眼"
+        },
+        {
+          "en": "blindfolded",
+          "zh": "蒙眼状态"
+        },
+        {
+          "en": "cuffs",
+          "zh": "腕铐"
+        },
+        {
+          "en": "suspension bondage",
+          "zh": "悬吊"
+        },
+        {
+          "en": "hogtie",
+          "zh": "四马攒蹄"
+        },
+        {
+          "en": "predicament bondage",
+          "zh": "困境束缚"
+        },
+        {
+          "en": "nipple clamps",
+          "zh": "乳夹"
+        },
+        {
+          "en": "clamps",
+          "zh": "夹子"
+        },
+        {
+          "en": "weights",
+          "zh": "重物"
+        },
+        {
+          "en": "chastity",
+          "zh": "贞操"
+        },
+        {
+          "en": "chastity belt",
+          "zh": "贞操带"
+        },
+        {
+          "en": "latex",
+          "zh": "乳胶"
+        },
+        {
+          "en": "rubber",
+          "zh": "橡胶"
+        },
+        {
+          "en": "leather",
+          "zh": "皮革"
+        },
+        {
+          "en": "pvc",
+          "zh": "塑胶"
+        },
+        {
+          "en": "harness",
+          "zh": "束带"
+        },
+        {
+          "en": "fishnets",
+          "zh": "渔网袜"
+        },
+        {
+          "en": "heels",
+          "zh": "高跟"
+        },
+        {
+          "en": "long gloves",
+          "zh": "长手套"
+        },
+        {
+          "en": "tail plug",
+          "zh": "尾塞"
+        },
+        {
+          "en": "butt plug",
+          "zh": "肛塞"
+        },
+        {
+          "en": "dildo",
+          "zh": "假阳具"
+        },
+        {
+          "en": "vibrator",
+          "zh": "振动棒"
+        },
+        {
+          "en": "sex toy",
+          "zh": "性玩具"
+        },
+        {
+          "en": "onahole",
+          "zh": "飞机杯"
+        },
+        {
+          "en": "riding crop",
+          "zh": "马鞭"
+        },
+        {
+          "en": "paddle",
+          "zh": "拍板"
+        },
+        {
+          "en": "flogger",
+          "zh": "散鞭"
+        },
+        {
+          "en": "candle wax",
+          "zh": "滴蜡"
+        },
+        {
+          "en": "hot wax",
+          "zh": "热蜡"
+        },
+        {
+          "en": "ice",
+          "zh": "冰块"
+        },
+        {
+          "en": "tickling",
+          "zh": "挠痒"
+        },
+        {
+          "en": "foot worship",
+          "zh": "恋足"
+        },
+        {
+          "en": "soles",
+          "zh": "脚底"
+        },
+        {
+          "en": "armpit",
+          "zh": "腋下"
+        },
+        {
+          "en": "armpit hair",
+          "zh": "腋毛"
+        },
+        {
+          "en": "ass worship",
+          "zh": "恋臀"
+        },
+        {
+          "en": "breast worship",
+          "zh": "恋乳"
+        },
+        {
+          "en": "body worship",
+          "zh": "恋体"
+        },
+        {
+          "en": "humiliation",
+          "zh": "羞辱"
+        },
+        {
+          "en": "degradation",
+          "zh": "贬低"
+        },
+        {
+          "en": "pet play",
+          "zh": "宠物扮演"
+        },
+        {
+          "en": "petting",
+          "zh": "抚摸"
+        },
+        {
+          "en": "master and slave",
+          "zh": "主奴"
+        },
+        {
+          "en": "dominance",
+          "zh": "支配"
+        },
+        {
+          "en": "submission",
+          "zh": "服从"
+        },
+        {
+          "en": "femdom",
+          "zh": "女支配"
+        },
+        {
+          "en": "maledom",
+          "zh": "男支配"
+        },
+        {
+          "en": "pegging",
+          "zh": "假具插入"
+        },
+        {
+          "en": "fisting",
+          "zh": "拳交"
+        },
+        {
+          "en": "smoking",
+          "zh": "吸烟"
+        },
+        {
+          "en": "alcohol",
+          "zh": "酒"
+        },
+        {
+          "en": "piercing",
+          "zh": "穿孔"
+        },
+        {
+          "en": "body writing",
+          "zh": "身体写字"
+        },
+        {
+          "en": "marking",
+          "zh": "记号"
+        },
+        {
+          "en": "brand",
+          "zh": "烙印"
+        },
+        {
+          "en": "ponytail pull",
+          "zh": "拉马尾"
+        },
+        {
+          "en": "cage",
+          "zh": "笼子"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_scene",
+      "name": "成人·露出与场景",
+      "icon": "🌃",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "public sex",
+          "zh": "公共场所性爱"
+        },
+        {
+          "en": "exhibitionism",
+          "zh": "露出癖"
+        },
+        {
+          "en": "flashing",
+          "zh": "露阴"
+        },
+        {
+          "en": "public nudity",
+          "zh": "公开裸体"
+        },
+        {
+          "en": "pool",
+          "zh": "泳池"
+        },
+        {
+          "en": "bathing",
+          "zh": "沐浴"
+        },
+        {
+          "en": "sauna",
+          "zh": "桑拿"
+        },
+        {
+          "en": "bed",
+          "zh": "床"
+        },
+        {
+          "en": "on bed",
+          "zh": "在床上"
+        },
+        {
+          "en": "love hotel",
+          "zh": "情人旅馆"
+        },
+        {
+          "en": "changing room",
+          "zh": "试衣间"
+        },
+        {
+          "en": "desk",
+          "zh": "书桌"
+        },
+        {
+          "en": "on desk",
+          "zh": "在桌上"
+        },
+        {
+          "en": "car",
+          "zh": "车内"
+        },
+        {
+          "en": "stairs",
+          "zh": "楼梯"
+        },
+        {
+          "en": "against glass",
+          "zh": "贴玻璃"
+        },
+        {
+          "en": "curtain",
+          "zh": "窗帘"
+        },
+        {
+          "en": "shower glass",
+          "zh": "淋浴玻璃"
+        },
+        {
+          "en": "wet floor",
+          "zh": "湿地面"
+        },
+        {
+          "en": "neon",
+          "zh": "霓虹"
+        },
+        {
+          "en": "morning light",
+          "zh": "晨光"
+        },
+        {
+          "en": "dim light",
+          "zh": "昏暗"
+        },
+        {
+          "en": "steam",
+          "zh": "蒸汽"
+        },
+        {
+          "en": "upskirt",
+          "zh": "裙底"
+        },
+        {
+          "en": "downblouse",
+          "zh": "领口走光"
+        },
+        {
+          "en": "pantyshot",
+          "zh": "内裤走光"
+        },
+        {
+          "en": "wardrobe malfunction",
+          "zh": "走光"
+        },
+        {
+          "en": "flashing breasts",
+          "zh": "露胸"
+        },
+        {
+          "en": "mooning",
+          "zh": "露臀"
+        },
+        {
+          "en": "streaking",
+          "zh": "裸奔"
+        },
+        {
+          "en": "peeping",
+          "zh": "偷窥"
+        },
+        {
+          "en": "voyeur",
+          "zh": "窥视"
+        },
+        {
+          "en": "hidden camera",
+          "zh": "偷拍"
+        },
+        {
+          "en": "camgirl",
+          "zh": "直播"
+        },
+        {
+          "en": "webcam",
+          "zh": "摄像头"
+        },
+        {
+          "en": "photo shoot",
+          "zh": "写真"
+        },
+        {
+          "en": "posing nude",
+          "zh": "裸体摆拍"
+        },
+        {
+          "en": "art nude",
+          "zh": "艺术裸体"
+        },
+        {
+          "en": "boudoir",
+          "zh": "闺房"
+        },
+        {
+          "en": "love nest",
+          "zh": "爱巢"
+        },
+        {
+          "en": "train",
+          "zh": "列车"
+        },
+        {
+          "en": "backseat",
+          "zh": "后座"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_pose",
+      "name": "成人·体位与特写",
+      "icon": "🧎",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "missionary position",
+          "zh": "传教士位"
+        },
+        {
+          "en": "doggystyle position",
+          "zh": "后入位"
+        },
+        {
+          "en": "spooning position",
+          "zh": "侧入"
+        },
+        {
+          "en": "mating press position",
+          "zh": "压腿位"
+        },
+        {
+          "en": "full nelson position",
+          "zh": "全尼尔森位"
+        },
+        {
+          "en": "standing position",
+          "zh": "站立位"
+        },
+        {
+          "en": "leg lift position",
+          "zh": "抬腿位"
+        },
+        {
+          "en": "m legs",
+          "zh": "M字腿"
+        },
+        {
+          "en": "legs up",
+          "zh": "举腿"
+        },
+        {
+          "en": "knees up",
+          "zh": "屈膝"
+        },
+        {
+          "en": "arched back",
+          "zh": "弓背"
+        },
+        {
+          "en": "bent over",
+          "zh": "弯腰"
+        },
+        {
+          "en": "lying on back",
+          "zh": "仰躺"
+        },
+        {
+          "en": "lying on side",
+          "zh": "侧躺"
+        },
+        {
+          "en": "face down",
+          "zh": "俯卧"
+        },
+        {
+          "en": "straddling",
+          "zh": "跨坐"
+        },
+        {
+          "en": "lifted",
+          "zh": "被抱起"
+        },
+        {
+          "en": "carried",
+          "zh": "抱持"
+        },
+        {
+          "en": "suspension",
+          "zh": "悬空"
+        },
+        {
+          "en": "upside down",
+          "zh": "倒挂"
+        },
+        {
+          "en": "crotch focus",
+          "zh": "裆部特写"
+        },
+        {
+          "en": "ass focus",
+          "zh": "臀部特写"
+        },
+        {
+          "en": "breast focus",
+          "zh": "胸部特写"
+        },
+        {
+          "en": "legs focus",
+          "zh": "腿部特写"
+        },
+        {
+          "en": "feet focus",
+          "zh": "足部特写"
+        },
+        {
+          "en": "face focus",
+          "zh": "面部特写"
+        },
+        {
+          "en": "full body shot",
+          "zh": "全身"
+        },
+        {
+          "en": "half body",
+          "zh": "半身"
+        },
+        {
+          "en": "gaping ass",
+          "zh": "张开的臀"
+        },
+        {
+          "en": "presenting",
+          "zh": "呈献姿态"
+        },
+        {
+          "en": "inviting",
+          "zh": "邀请姿态"
+        },
+        {
+          "en": "seductive pose",
+          "zh": "诱惑姿势"
+        },
+        {
+          "en": "hands behind back",
+          "zh": "手在背后"
+        },
+        {
+          "en": "hands on hips",
+          "zh": "叉腰"
+        },
+        {
+          "en": "head down",
+          "zh": "低头"
+        },
+        {
+          "en": "on knees",
+          "zh": "双膝跪地"
+        },
+        {
+          "en": "sprawled",
+          "zh": "瘫开"
+        },
+        {
+          "en": "curled up",
+          "zh": "蜷缩"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_expr",
+      "name": "成人·表情与失神",
+      "icon": "😵",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "ahegao",
+          "zh": "阿黑颜"
+        },
+        {
+          "en": "orgasm",
+          "zh": "高潮"
+        },
+        {
+          "en": "climax",
+          "zh": "顶点"
+        },
+        {
+          "en": "moaning",
+          "zh": "呻吟"
+        },
+        {
+          "en": "drooling mouth",
+          "zh": "流涎"
+        },
+        {
+          "en": "heavy breathing",
+          "zh": "喘息"
+        },
+        {
+          "en": "panting",
+          "zh": "急促呼吸"
+        },
+        {
+          "en": "deep blush",
+          "zh": "潮红"
+        },
+        {
+          "en": "rolled eyes",
+          "zh": "翻白眼"
+        },
+        {
+          "en": "shaking legs",
+          "zh": "腿软"
+        },
+        {
+          "en": "weak knees",
+          "zh": "膝软"
+        },
+        {
+          "en": "spaced out",
+          "zh": "恍惚"
+        },
+        {
+          "en": "lewd",
+          "zh": "淫靡"
+        },
+        {
+          "en": "seductive smile",
+          "zh": "媚笑"
+        },
+        {
+          "en": "naughty smile",
+          "zh": "坏笑"
+        },
+        {
+          "en": "biting lip",
+          "zh": "咬唇"
+        },
+        {
+          "en": "licking lips",
+          "zh": "舔唇"
+        },
+        {
+          "en": "tongue",
+          "zh": "舌头"
+        },
+        {
+          "en": "seductive look",
+          "zh": "媚眼"
+        },
+        {
+          "en": "ashamed",
+          "zh": "羞怯"
+        },
+        {
+          "en": "pleading",
+          "zh": "恳求"
+        },
+        {
+          "en": "submissive look",
+          "zh": "顺从"
+        },
+        {
+          "en": "dominant look",
+          "zh": "支配"
+        },
+        {
+          "en": "ecstasy",
+          "zh": "狂喜"
+        },
+        {
+          "en": "blissful",
+          "zh": "陶醉"
+        },
+        {
+          "en": "drunk",
+          "zh": "醉"
+        },
+        {
+          "en": "half asleep",
+          "zh": "半睡"
+        },
+        {
+          "en": "sweat drops",
+          "zh": "汗珠"
+        },
+        {
+          "en": "afterglow face",
+          "zh": "事后脸"
+        },
+        {
+          "en": "lust",
+          "zh": "欲望"
+        },
+        {
+          "en": "desire",
+          "zh": "渴望"
+        },
+        {
+          "en": "wanting",
+          "zh": "渴求"
+        },
+        {
+          "en": "mouth covered",
+          "zh": "捂嘴"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_cloth",
+      "name": "成人·半脱与走光",
+      "icon": "👗",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "getting undressed",
+          "zh": "正在脱衣"
+        },
+        {
+          "en": "clothes off",
+          "zh": "脱掉"
+        },
+        {
+          "en": "shirt lift",
+          "zh": "掀衣"
+        },
+        {
+          "en": "skirt lift",
+          "zh": "掀裙"
+        },
+        {
+          "en": "bra lift",
+          "zh": "掀胸罩"
+        },
+        {
+          "en": "bra pull",
+          "zh": "拉胸罩"
+        },
+        {
+          "en": "panties aside",
+          "zh": "拨开内裤"
+        },
+        {
+          "en": "panties around one leg",
+          "zh": "内裤挂腿"
+        },
+        {
+          "en": "panties pulled down",
+          "zh": "内裤拉下"
+        },
+        {
+          "en": "one breast out",
+          "zh": "单乳露出"
+        },
+        {
+          "en": "breasts out",
+          "zh": "双乳露出"
+        },
+        {
+          "en": "clothes pull",
+          "zh": "拉衣服"
+        },
+        {
+          "en": "torn clothes",
+          "zh": "破损衣物"
+        },
+        {
+          "en": "ripped clothes",
+          "zh": "撕裂"
+        },
+        {
+          "en": "unzipped",
+          "zh": "拉开拉链"
+        },
+        {
+          "en": "open shirt",
+          "zh": "敞开衬衫"
+        },
+        {
+          "en": "unbuttoned",
+          "zh": "解开纽扣"
+        },
+        {
+          "en": "falling off",
+          "zh": "滑落"
+        },
+        {
+          "en": "slipping",
+          "zh": "下滑"
+        },
+        {
+          "en": "loose clothes",
+          "zh": "松垮"
+        },
+        {
+          "en": "oversized clothes",
+          "zh": "过大衣物"
+        },
+        {
+          "en": "wet shirt",
+          "zh": "湿衬衫"
+        },
+        {
+          "en": "see-through shirt",
+          "zh": "透明衬衫"
+        },
+        {
+          "en": "transparent",
+          "zh": "透明"
+        },
+        {
+          "en": "sheer",
+          "zh": "薄纱"
+        },
+        {
+          "en": "mesh",
+          "zh": "网纱"
+        },
+        {
+          "en": "silk",
+          "zh": "丝绸"
+        },
+        {
+          "en": "satin",
+          "zh": "缎面"
+        },
+        {
+          "en": "micro bikini",
+          "zh": "微型比基尼"
+        },
+        {
+          "en": "string bikini",
+          "zh": "细绳比基尼"
+        },
+        {
+          "en": "panties",
+          "zh": "女内裤"
+        },
+        {
+          "en": "thong",
+          "zh": "丁字裤"
+        },
+        {
+          "en": "g-string",
+          "zh": "G弦裤"
+        },
+        {
+          "en": "boyshorts",
+          "zh": "平角内裤"
+        },
+        {
+          "en": "sports bra",
+          "zh": "运动内衣"
+        },
+        {
+          "en": "braless",
+          "zh": "无胸罩"
+        },
+        {
+          "en": "no underwear",
+          "zh": "无内裤"
+        },
+        {
+          "en": "naked apron",
+          "zh": "裸体围裙"
+        },
+        {
+          "en": "bath towel",
+          "zh": "浴巾"
+        },
+        {
+          "en": "sheet",
+          "zh": "床单"
+        },
+        {
+          "en": "covered by blanket",
+          "zh": "盖被"
+        },
+        {
+          "en": "only towel",
+          "zh": "只有浴巾"
+        },
+        {
+          "en": "nurse outfit",
+          "zh": "护士服"
+        },
+        {
+          "en": "bunny girl",
+          "zh": "兔女郎"
+        },
+        {
+          "en": "cheerleader",
+          "zh": "啦啦队"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_multi",
+      "name": "成人·多人同性",
+      "icon": "👥",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "yuri",
+          "zh": "百合"
+        },
+        {
+          "en": "girl on girl",
+          "zh": "女女"
+        },
+        {
+          "en": "two girls",
+          "zh": "两女"
+        },
+        {
+          "en": "yaoi",
+          "zh": "耽美"
+        },
+        {
+          "en": "boy on boy",
+          "zh": "男男"
+        },
+        {
+          "en": "two boys",
+          "zh": "两男"
+        },
+        {
+          "en": "futanari",
+          "zh": "扶她"
+        },
+        {
+          "en": "futa",
+          "zh": "扶她"
+        },
+        {
+          "en": "dickgirl",
+          "zh": "有屌女"
+        },
+        {
+          "en": "hermaphrodite",
+          "zh": "双性"
+        },
+        {
+          "en": "mmf",
+          "zh": "两男一女"
+        },
+        {
+          "en": "ffm",
+          "zh": "两女一男"
+        },
+        {
+          "en": "variety of girls",
+          "zh": "多女群像"
+        },
+        {
+          "en": "multiple couples",
+          "zh": "多对"
+        },
+        {
+          "en": "crowd",
+          "zh": "人群"
+        },
+        {
+          "en": "watching",
+          "zh": "旁观"
+        },
+        {
+          "en": "cuckold",
+          "zh": "绿帽"
+        },
+        {
+          "en": "netorare",
+          "zh": "NTR"
+        },
+        {
+          "en": "sharing",
+          "zh": "共享"
+        },
+        {
+          "en": "partner swap",
+          "zh": "伴侣交换"
+        },
+        {
+          "en": "double team",
+          "zh": "双人夹击"
+        },
+        {
+          "en": "stacked",
+          "zh": "叠加"
+        },
+        {
+          "en": "interlocked",
+          "zh": "交缠"
+        },
+        {
+          "en": "tangled",
+          "zh": "缠绕"
+        },
+        {
+          "en": "group hug",
+          "zh": "群体拥抱"
+        },
+        {
+          "en": "pile",
+          "zh": "堆叠"
+        },
+        {
+          "en": "orgy pile",
+          "zh": "群叠"
+        },
+        {
+          "en": "mutual oral",
+          "zh": "互舔"
+        },
+        {
+          "en": "69",
+          "zh": "六九"
+        },
+        {
+          "en": "sixty-nine",
+          "zh": "六九式"
+        },
+        {
+          "en": "two girls one boy",
+          "zh": "两女一男"
+        },
+        {
+          "en": "harem sex",
+          "zh": "后宫群交"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_monster",
+      "name": "成人·触手与异种",
+      "icon": "🐙",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "tentacles",
+          "zh": "触手"
+        },
+        {
+          "en": "tentacle sex",
+          "zh": "触手侵犯"
+        },
+        {
+          "en": "monster",
+          "zh": "怪物"
+        },
+        {
+          "en": "orc",
+          "zh": "兽人"
+        },
+        {
+          "en": "goblin",
+          "zh": "哥布林"
+        },
+        {
+          "en": "demon",
+          "zh": "恶魔"
+        },
+        {
+          "en": "slime",
+          "zh": "史莱姆"
+        },
+        {
+          "en": "slime girl",
+          "zh": "史莱姆娘"
+        },
+        {
+          "en": "oviposition",
+          "zh": "产卵"
+        },
+        {
+          "en": "egg laying",
+          "zh": "产卵"
+        },
+        {
+          "en": "eggs",
+          "zh": "卵"
+        },
+        {
+          "en": "alien",
+          "zh": "异形"
+        },
+        {
+          "en": "insect",
+          "zh": "昆虫"
+        },
+        {
+          "en": "bug",
+          "zh": "虫"
+        },
+        {
+          "en": "worm",
+          "zh": "蠕虫"
+        },
+        {
+          "en": "plant",
+          "zh": "植物"
+        },
+        {
+          "en": "vines",
+          "zh": "藤蔓"
+        },
+        {
+          "en": "roots",
+          "zh": "根须"
+        },
+        {
+          "en": "magic",
+          "zh": "魔法"
+        },
+        {
+          "en": "mind control",
+          "zh": "精神控制"
+        },
+        {
+          "en": "hypnosis",
+          "zh": "催眠"
+        },
+        {
+          "en": "corruption",
+          "zh": "堕落"
+        },
+        {
+          "en": "transformation",
+          "zh": "变身"
+        },
+        {
+          "en": "possession",
+          "zh": "附身"
+        },
+        {
+          "en": "inflation",
+          "zh": "膨胀"
+        },
+        {
+          "en": "giant",
+          "zh": "巨人"
+        },
+        {
+          "en": "giantess",
+          "zh": "女巨人"
+        },
+        {
+          "en": "size difference",
+          "zh": "体型差"
+        },
+        {
+          "en": "tiny",
+          "zh": "微小"
+        },
+        {
+          "en": "macro",
+          "zh": "巨大"
+        },
+        {
+          "en": "micro",
+          "zh": "极小"
+        },
+        {
+          "en": "bound by tentacles",
+          "zh": "触手束缚"
+        },
+        {
+          "en": "tentacle in mouth",
+          "zh": "触手入口"
+        },
+        {
+          "en": "tentacle under clothes",
+          "zh": "衣下触手"
+        },
+        {
+          "en": "breeding",
+          "zh": "繁殖"
+        },
+        {
+          "en": "impregnation",
+          "zh": "受孕"
+        },
+        {
+          "en": "monster breeding",
+          "zh": "异种繁衍"
+        },
+        {
+          "en": "dragon",
+          "zh": "龙"
+        },
+        {
+          "en": "wolf",
+          "zh": "狼"
+        },
+        {
+          "en": "snake",
+          "zh": "蛇"
+        },
+        {
+          "en": "tentacle hair",
+          "zh": "触手发"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_body",
+      "name": "成人·部位特写",
+      "icon": "🔍",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "pussy focus",
+          "zh": "私处特写"
+        },
+        {
+          "en": "clit focus",
+          "zh": "阴蒂"
+        },
+        {
+          "en": "labia focus",
+          "zh": "阴唇"
+        },
+        {
+          "en": "penis focus",
+          "zh": "阴茎"
+        },
+        {
+          "en": "glans",
+          "zh": "龟头"
+        },
+        {
+          "en": "veins",
+          "zh": "血管"
+        },
+        {
+          "en": "balls",
+          "zh": "睾丸"
+        },
+        {
+          "en": "cum on penis",
+          "zh": "阴茎上的精液"
+        },
+        {
+          "en": "anus",
+          "zh": "肛门"
+        },
+        {
+          "en": "butthole",
+          "zh": "肛门"
+        },
+        {
+          "en": "anal focus",
+          "zh": "肛部"
+        },
+        {
+          "en": "asshole",
+          "zh": "后庭"
+        },
+        {
+          "en": "gaping anus",
+          "zh": "张开的肛"
+        },
+        {
+          "en": "loose",
+          "zh": "松弛"
+        },
+        {
+          "en": "tightened",
+          "zh": "紧致"
+        },
+        {
+          "en": "breasts focus",
+          "zh": "胸部特写"
+        },
+        {
+          "en": "nipples focus",
+          "zh": "乳头特写"
+        },
+        {
+          "en": "areola focus",
+          "zh": "乳晕特写"
+        },
+        {
+          "en": "stomach",
+          "zh": "肚子"
+        },
+        {
+          "en": "inner thigh",
+          "zh": "大腿内侧"
+        },
+        {
+          "en": "thigh gap",
+          "zh": "腿缝"
+        },
+        {
+          "en": "knees",
+          "zh": "膝"
+        },
+        {
+          "en": "toes",
+          "zh": "脚趾"
+        },
+        {
+          "en": "arches",
+          "zh": "足弓"
+        },
+        {
+          "en": "hands",
+          "zh": "手"
+        },
+        {
+          "en": "fingers",
+          "zh": "手指"
+        },
+        {
+          "en": "nails",
+          "zh": "指甲"
+        },
+        {
+          "en": "wrists",
+          "zh": "手腕"
+        },
+        {
+          "en": "spine",
+          "zh": "脊柱"
+        },
+        {
+          "en": "shoulder blades",
+          "zh": "肩胛"
+        },
+        {
+          "en": "ears",
+          "zh": "耳"
+        },
+        {
+          "en": "hair",
+          "zh": "头发"
+        },
+        {
+          "en": "abs focus",
+          "zh": "腹部特写"
+        },
+        {
+          "en": "navel focus",
+          "zh": "肚脐特写"
+        },
+        {
+          "en": "thigh focus",
+          "zh": "大腿特写"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_preg",
+      "name": "成人·孕乳与特殊",
+      "icon": "🤰",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "pregnant",
+          "zh": "怀孕"
+        },
+        {
+          "en": "pregnancy",
+          "zh": "孕期"
+        },
+        {
+          "en": "pregnant belly",
+          "zh": "孕肚"
+        },
+        {
+          "en": "big belly",
+          "zh": "大肚"
+        },
+        {
+          "en": "late pregnancy",
+          "zh": "孕晚期"
+        },
+        {
+          "en": "milking",
+          "zh": "挤奶"
+        },
+        {
+          "en": "milky",
+          "zh": "乳汁状"
+        },
+        {
+          "en": "nursing",
+          "zh": "哺乳"
+        },
+        {
+          "en": "swollen breasts",
+          "zh": "涨乳"
+        },
+        {
+          "en": "engorged",
+          "zh": "胀满"
+        },
+        {
+          "en": "fertile",
+          "zh": "易孕"
+        },
+        {
+          "en": "womb tattoo",
+          "zh": "子宫纹"
+        },
+        {
+          "en": "belly bulge",
+          "zh": "腹部隆起"
+        },
+        {
+          "en": "visible bulge",
+          "zh": "隆起"
+        },
+        {
+          "en": "internal cum",
+          "zh": "内射"
+        },
+        {
+          "en": "deep penetration",
+          "zh": "深插"
+        },
+        {
+          "en": "cervix",
+          "zh": "宫颈"
+        },
+        {
+          "en": "uterus",
+          "zh": "子宫"
+        },
+        {
+          "en": "ovulation",
+          "zh": "排卵"
+        },
+        {
+          "en": "menstruation",
+          "zh": "月经"
+        },
+        {
+          "en": "blood",
+          "zh": "血"
+        },
+        {
+          "en": "virgin",
+          "zh": "处女"
+        },
+        {
+          "en": "defloration",
+          "zh": "破处"
+        },
+        {
+          "en": "first time",
+          "zh": "初次"
+        },
+        {
+          "en": "innocent",
+          "zh": "纯真"
+        },
+        {
+          "en": "corrupt",
+          "zh": "堕落"
+        },
+        {
+          "en": "slutty",
+          "zh": "淫荡"
+        },
+        {
+          "en": "lewd expression",
+          "zh": "淫态"
+        },
+        {
+          "en": "shameless",
+          "zh": "无耻"
+        },
+        {
+          "en": "milk splash",
+          "zh": "奶水四溅"
+        },
+        {
+          "en": "milking machine",
+          "zh": "挤奶器"
+        }
+      ]
+    },
+    {
+      "id": "nsfw_cam",
+      "name": "成人·视角与镜头",
+      "icon": "🎥",
+      "nsfw": true,
+      "tags": [
+        {
+          "en": "first person",
+          "zh": "第一人称"
+        },
+        {
+          "en": "third person",
+          "zh": "第三人称"
+        },
+        {
+          "en": "over shoulder",
+          "zh": "过肩"
+        },
+        {
+          "en": "extreme close up",
+          "zh": "大特写"
+        },
+        {
+          "en": "wide angle",
+          "zh": "广角"
+        },
+        {
+          "en": "fisheye",
+          "zh": "鱼眼"
+        },
+        {
+          "en": "tilted angle",
+          "zh": "斜角"
+        },
+        {
+          "en": "bird eye",
+          "zh": "鸟瞰"
+        },
+        {
+          "en": "worm eye",
+          "zh": "虫视"
+        },
+        {
+          "en": "detail shot",
+          "zh": "局部"
+        },
+        {
+          "en": "grainy",
+          "zh": "颗粒"
+        },
+        {
+          "en": "mirror selfie",
+          "zh": "镜面自拍"
+        },
+        {
+          "en": "phone photo",
+          "zh": "手机拍摄"
+        },
+        {
+          "en": "candid",
+          "zh": "抓拍"
+        },
+        {
+          "en": "hidden cam",
+          "zh": "偷拍视角"
+        },
+        {
+          "en": "cctv",
+          "zh": "监控视角"
+        },
+        {
+          "en": "night vision",
+          "zh": "夜视"
+        },
+        {
+          "en": "infrared",
+          "zh": "红外"
+        },
+        {
+          "en": "thermal",
+          "zh": "热成像"
+        },
+        {
+          "en": "flash photography",
+          "zh": "闪光灯"
         }
       ]
     }

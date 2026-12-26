@@ -10,4 +10,9 @@ contextBridge.exposeInMainWorld("promptApi", {
   copyText: (text) => ipcRenderer.invoke("clipboard:write", text),
   exportData: (payload) => ipcRenderer.invoke("data:export", payload),
   importData: () => ipcRenderer.invoke("data:import"),
+  extras: () => ipcRenderer.invoke("library:extras"),
+  loadSaves: () => ipcRenderer.invoke("saves:load"),
+  saveSaves: (list) => ipcRenderer.invoke("saves:save", list),
+  pickMetaImage: () => ipcRenderer.invoke("image:meta"),
+  request: (payload) => ipcRenderer.invoke("net:request", payload),
 });
