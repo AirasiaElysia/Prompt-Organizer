@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' promptimg: data: file:; style-src 'self'; script-src 'self'"
+    />
+    <title>ComfyUI 提示词管理器</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">CU</span>
+          <div>
+            <strong>ComfyUI 提示词管理器</strong>
+            <p>收集、预览并按规范拼接提示词</p>
+          </div>
+        </div>
+        <label class="search">
+          <span>搜索</span>
+          <input id="searchInput" type="search" placeholder="搜索标题、内容或标签" />
+        </label>
+        <div class="top-actions">
+          <button id="clearSelectedBtn" class="ghost" type="button">清空已选</button>
+          <button id="newPromptBtn" class="primary" type="button">新建提示词</button>
+        </div>
+      </header>
+
+      <aside class="sidebar">
+        <h2>分类</h2>
+        <nav id="categoryList" class="category-list"></nav>
+        <div class="sidebar-foot">
+          <p>单击卡片查看预览</p>
+          <p>勾选后加入右侧拼接</p>
+        </div>
+      </aside>
+
+      <main class="center">
+        <div class="center-head">
+          <h1 id="centerTitle">全部提示词</h1>
+          <span id="resultCount" class="muted"></span>
+        </div>
+        <section id="promptGrid" class="prompt-grid"></section>
+        <p id="emptyState" class="empty hidden">没有符合条件的提示词。可以新建一条，或调整搜索。</p>
+      </main>
+
+      <aside class="rightbar">
+        <section class="preview-pane">
+          <div class="pane-head">
+            <h2>选中提示词预览</h2>
+          </div>
+          <div id="previewBox" class="preview-box">
+            <p class="muted">点击中间的提示词查看预览图</p>
+          </div>
+          <div id="previewMeta" class="preview-meta hidden">
+            <strong id="previewTitle"></strong>
+            <p id="previewContent"></p>
+            <p id="previewTags" class="muted"></p>
+            <div class="preview-actions">
+              <button id="editCurrentBtn" class="ghost" type="button">编辑</button>
+              <button id="deleteCurrentBtn" class="danger" type="button">删除</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="join-pane">
+          <div class="pane-head">
+            <h2>已选提示词</h2>
+            <span id="selectedCount" class="muted">0 条</span>
+          </div>
+          <ol id="selectedList" class="selected-list"></ol>
+          <label class="join-label" for="joinedText">拼接结果（ComfyUI 规范）</label>
+          <textarea id="joinedText" readonly placeholder="勾选提示词后，将按 “, ” 自动拼接"></textarea>
+          <button id="copyJoinedBtn" class="primary wide" type="button">一键复制拼接结果</button>
+          <p id="copyStatus" class="copy-status"></p>
+        </section>
+      </aside>
+    </div>
+
+    <div id="editorModal" class="modal hidden" role="dialog" aria-modal="true">
+      <form id="editorForm" class="modal-card">
+        <h2 id="editorTitle">新建提示词</h2>
+        <label>标题<input id="fieldTitle" required maxlength="40" /></label>
+        <label>提示词内容<textarea id="fieldContent" required rows="4"></textarea></label>
+        <label>分类
+          <select id="fieldCategory"></select>
+        </label>
+        <label>标签（用逗号分隔）<input id="fieldTags" placeholder="例如：人物, 光影" /></label>
+        <div class="image-picker">
+          <div id="editorPreview" class="editor-preview">未选择预览图</div>
+          <div class="image-picker-actions">
+            <button id="pickImageBtn" class="ghost" type="button">选择预览图</button>
+            <button id="clearImageBtn" class="ghost" type="button">移除预览图</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelEditorBtn" class="ghost" type="button">取消</button>
+          <button class="primary" type="submit">保存</button>
+        </div>
+      </form>
+    </div>
+
+    <script src="../shared/join-prompts.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

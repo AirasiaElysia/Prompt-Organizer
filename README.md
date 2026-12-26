@@ -1,1 +1,73 @@
-# Prompt-Organizer
+# ComfyUI 提示词管理器
+
+Windows 桌面端 ComfyUI 提示词管理器。界面包含左侧分类栏、顶部搜索栏、中间提示词网格，以及右侧预览图与按 ComfyUI 规范拼接的结果。
+
+## 功能
+
+- 新建、编辑、删除提示词，并为每条提示词附加预览图
+- 按分类浏览，按标题、内容、标签搜索
+- 单击卡片查看右侧预览
+- 勾选多条提示词后，按 ComfyUI 习惯用 `, ` 拼接
+- 自动去掉空白、丢弃空片段、折叠重复分隔符，并保留 `(token:1.2)` 权重写法
+- 一键复制拼接结果
+- 数据保存在本机用户目录，重启后仍在
+- 首次启动会写入示例提示词，便于直接查看布局
+
+拼接规则示例：
+
+```text
+masterpiece, best quality, 1girl, (blue eyes:1.2)
+```
+
+## 在本机开发运行
+
+需要 Node.js 18 或更高版本。
+
+```bash
+npm install
+npm test
+npm start
+```
+
+在 Linux 开发机上如果 Electron 沙箱受限，可使用：
+
+```bash
+npm run start:linux
+```
+
+数据文件位置：
+
+- Windows：`%APPDATA%\comfyui-prompt-manager\`
+- 开发验证时的 Linux：`~/.config/comfyui-prompt-manager/`
+
+其中包含 `prompts.json` 和 `images/` 预览图。
+
+## 在 Windows 上打包安装程序
+
+当前开发环境是 Ubuntu，无法在此直接生成正式的 Windows 安装包。请在 Windows 电脑上执行：
+
+```bat
+npm install
+npm test
+npm run dist:win
+```
+
+完成后，安装程序会出现在 `dist\ComfyUI-Prompt-Manager-Setup-1.0.0.exe`。
+
+如果只需要免安装便携版：
+
+```bat
+npm run dist:win:portable
+```
+
+打包配置写在 `package.json` 的 `build` 字段中，使用 `electron-builder` 生成 NSIS 安装程序。
+
+## 项目结构
+
+```text
+src/main/          Electron 主进程与本地存储
+src/renderer/      中文桌面界面
+src/shared/        ComfyUI 提示词拼接
+src/seed/          首次启动示例数据与预览图
+tests/             拼接规则测试
+```

@@ -1,0 +1,77 @@
+{
+  "categories": [
+    { "id": "all", "name": "全部提示词" },
+    { "id": "quality", "name": "质量词" },
+    { "id": "character", "name": "人物" },
+    { "id": "style", "name": "风格" },
+    { "id": "scene", "name": "场景" },
+    { "id": "lighting", "name": "光影" },
+    { "id": "negative", "name": "负面提示" }
+  ],
+  "prompts": [
+    {
+      "id": "seed-quality",
+      "title": "杰作质量",
+      "content": "masterpiece, best quality, ultra-detailed",
+      "categoryId": "quality",
+      "tags": ["质量", "细节"],
+      "image": "quality.png"
+    },
+    {
+      "id": "seed-girl",
+      "title": "蓝发少女",
+      "content": "1girl, blue hair, (blue eyes:1.2), looking at viewer",
+      "categoryId": "character",
+      "tags": ["人物", "少女"],
+      "image": "girl.png"
+    },
+    {
+      "id": "seed-cinematic",
+      "title": "电影光影",
+      "content": "cinematic lighting, volumetric light, dramatic shadows",
+      "categoryId": "lighting",
+      "tags": ["光影", "电影"],
+      "image": "cinematic.png"
+    },
+    {
+      "id": "seed-cyberpunk",
+      "title": "赛博朋克城市",
+      "content": "cyberpunk city, neon lights, rain, night",
+      "categoryId": "scene",
+      "tags": ["场景", "赛博朋克"],
+      "image": "cyberpunk.png"
+    },
+    {
+      "id": "seed-anime",
+      "title": "动漫风格",
+      "content": "anime style, cel shading, vibrant colors",
+      "categoryId": "style",
+      "tags": ["风格", "动漫"],
+      "image": "anime.png"
+    },
+    {
+      "id": "seed-negative",
+      "title": "常用负面提示",
+      "content": "lowres, bad anatomy, extra fingers, blurry, watermark",
+      "categoryId": "negative",
+      "tags": ["负面"],
+      "image": "negative.png"
+    },
+    {
+      "id": "seed-portrait",
+      "title": "柔和人像",
+      "content": "portrait, soft lighting, shallow depth of field",
+      "categoryId": "character",
+      "tags": ["人像", "柔光"],
+      "image": "portrait.png"
+    },
+    {
+      "id": "seed-landscape",
+      "title": "湖光山色",
+      "content": "mountain lake, mist, golden hour, wide shot",
+      "categoryId": "scene",
+      "tags": ["风景", "黄昏"],
+      "image": "landscape.png"
+    }
+  ]
+}
