@@ -21,12 +21,12 @@ let store;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1360,
-    height: 860,
-    minWidth: 1100,
-    minHeight: 700,
-    backgroundColor: "#12141c",
-    title: "ComfyUI 提示词管理器",
+    width: 1440,
+    height: 900,
+    minWidth: 1180,
+    minHeight: 740,
+    backgroundColor: "#0b0c10",
+    title: "Prompt Forge · 提示词管理器",
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "..", "preload.js"),
@@ -67,6 +67,24 @@ app.whenReady().then(() => {
   ipcMain.handle("clipboard:write", (_event, text) => {
     clipboard.writeText(String(text ?? ""));
     return true;
+  });
+  ipcMain.handle("data:export", async (_event, payload) => {
+    const result = await dialog.showSaveDialog(mainWindow, {
+      title: "导出提示词库",
+      defaultPath: "prompt-library.json",
+      filters: [{ name: "JSON", extensions: ["json"] }],
+    });
+    if (result.canceled || !result.filePath) return false;
+    return store.exportData(result.filePath, payload);
+  });
+  ipcMain.handle("data:import", async () => {
+    const result = await dialog.showOpenDialog(mainWindow, {
+      title: "导入提示词库",
+      properties: ["openFile"],
+      filters: [{ name: "JSON", extensions: ["json"] }],
+    });
+    if (result.canceled || !result.filePaths[0]) return null;
+    return store.importData(result.filePaths[0]);
   });
 
   createWindow();

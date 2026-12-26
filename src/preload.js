@@ -8,4 +8,6 @@ contextBridge.exposeInMainWorld("promptApi", {
   attachImage: (promptId, sourcePath) => ipcRenderer.invoke("image:attach", promptId, sourcePath),
   removeImage: (imageName) => ipcRenderer.invoke("image:remove", imageName),
   copyText: (text) => ipcRenderer.invoke("clipboard:write", text),
+  exportData: (payload) => ipcRenderer.invoke("data:export", payload),
+  importData: () => ipcRenderer.invoke("data:import"),
 });

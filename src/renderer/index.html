@@ -1,123 +1,178 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; img-src 'self' promptimg: data: file:; style-src 'self'; script-src 'self'"
     />
-    <title>ComfyUI 提示词管理器</title>
+    <title>Prompt Forge · 提示词管理器</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="app">
       <header class="topbar">
         <div class="brand">
-          <span class="brand-mark">CU</span>
-          <div>
-            <strong>ComfyUI 提示词管理器</strong>
-            <p>收集、预览并按规范拼接提示词</p>
+          <span class="logo">◆</span>
+          <div class="brand-txt">
+            <h1>Prompt Forge</h1>
+            <p id="libStat">提示词管理器</p>
           </div>
         </div>
-        <label class="search">
-          <span>搜索</span>
-          <input id="searchInput" type="search" placeholder="搜索标题、内容或标签" />
-        </label>
-        <div class="top-actions">
-          <button id="clearSelectedBtn" class="ghost" type="button">清空已选</button>
-          <button id="newPromptBtn" class="primary" type="button">添加提示词</button>
+        <div class="search-wrap">
+          <span class="search-ico">⌕</span>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="搜索提示词（中文 / English）" />
+          <kbd>/</kbd>
+        </div>
+        <div class="topbar-actions">
+          <button id="parseBtn" class="ghost" type="button" title="把一整段提示词粘贴进来，自动识别并勾选">📥 逆向识别</button>
+          <button id="randomBtn" class="ghost" type="button" title="从各分类随机抽一组">🎲 随机组合</button>
+          <button id="addPromptBtn" class="primary" type="button">＋ 添加提示词</button>
+          <button id="settingsBtn" class="icon" type="button" title="设置">⚙</button>
         </div>
       </header>
 
-      <aside class="sidebar">
-        <h2>分类</h2>
-        <nav id="categoryList" class="category-list"></nav>
-        <button id="createCategoryBtn" class="primary wide" type="button">创建新分类</button>
-        <div class="sidebar-foot">
-          <p>单击卡片查看预览</p>
-          <p>勾选后加入右侧拼接</p>
-          <p>点击预览图可添加或更换图片</p>
-        </div>
-      </aside>
+      <main class="layout">
+        <aside class="sidebar">
+          <div class="side-head">分类</div>
+          <nav id="categoryList" class="cat-nav"></nav>
+          <button id="createCategoryBtn" class="primary wide" type="button">创建新分类</button>
+          <div class="side-foot">
+            <button id="exportBtn" class="mini" type="button">导出</button>
+            <button id="importBtn" class="mini" type="button">导入</button>
+          </div>
+        </aside>
 
-      <main class="center">
-        <div class="center-head">
-          <div class="center-title-wrap">
-            <h1 id="centerTitle">全部提示词</h1>
-            <span id="resultCount" class="muted"></span>
-          </div>
-          <button id="addPromptBtn" class="primary" type="button">添加提示词</button>
-        </div>
-        <section id="promptGrid" class="prompt-grid"></section>
-        <p id="emptyState" class="empty hidden">没有符合条件的提示词。可以点击「添加提示词」，或调整搜索。</p>
-      </main>
-
-      <aside class="rightbar">
-        <section class="preview-pane">
-          <div class="pane-head">
-            <h2>选中提示词预览</h2>
-          </div>
-          <div id="previewBox" class="preview-box" title="点击添加或更换预览图">
-            <p class="muted">点击中间的提示词查看预览图</p>
-          </div>
-          <div id="previewMeta" class="preview-meta hidden">
-            <strong id="previewTitle"></strong>
-            <p id="previewContent"></p>
-            <p id="previewTags" class="muted"></p>
-            <div class="preview-actions">
-              <button id="editCurrentBtn" class="ghost" type="button">编辑</button>
-              <button id="deleteCurrentBtn" class="danger" type="button">删除</button>
+        <section class="content">
+          <div class="content-head">
+            <h2 id="centerTitle">全部</h2>
+            <div class="content-tools">
+              <label class="chk"><input type="checkbox" id="chkZh" checked /> 中文对照</label>
+              <span id="resultCount" class="muted"></span>
             </div>
           </div>
+          <div id="promptGrid" class="tag-grid"></div>
+          <div id="emptyState" class="empty hidden">没有匹配的提示词。可以点击「添加提示词」，或调整搜索。</div>
         </section>
 
-        <section class="join-pane">
-          <div class="pane-head">
-            <h2>已选提示词</h2>
-            <span id="selectedCount" class="muted">0 条</span>
-          </div>
-          <ol id="selectedList" class="selected-list"></ol>
-          <label class="join-label" for="joinedText">拼接结果（ComfyUI 规范）</label>
-          <textarea id="joinedText" readonly placeholder="勾选提示词后，将按 “, ” 自动拼接"></textarea>
-          <button id="copyJoinedBtn" class="primary wide" type="button">一键复制拼接结果</button>
-          <p id="copyStatus" class="copy-status"></p>
-        </section>
-      </aside>
+        <aside class="panel">
+          <section class="preview-pane">
+            <div class="panel-head">
+              <b>选中提示词预览</b>
+            </div>
+            <div id="previewBox" class="preview-box" title="点击添加或更换预览图">
+              <p class="muted">点击中间的提示词查看预览图</p>
+            </div>
+            <div id="previewMeta" class="preview-meta hidden">
+              <strong id="previewTitle"></strong>
+              <p id="previewContent"></p>
+              <div class="preview-actions">
+                <button id="editCurrentBtn" class="mini" type="button">编辑</button>
+                <button id="deleteCurrentBtn" class="mini danger" type="button">删除</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="join-pane">
+            <div class="panel-head">
+              <div class="seg" id="modeSeg">
+                <button type="button" data-mode="pos" class="active">正向</button>
+                <button type="button" data-mode="neg">负面</button>
+              </div>
+              <button id="clearSelectedBtn" class="icon" type="button" title="清空当前列表">🗑</button>
+            </div>
+            <div id="selectedList" class="selected-list"></div>
+            <div class="output-box">
+              <textarea id="joinedText" readonly spellcheck="false" placeholder="勾选提示词后，这里会按 ComfyUI 规范实时拼接"></textarea>
+              <div class="output-foot">
+                <span id="selectedCount" class="muted">0 个标签</span>
+                <button id="copyJoinedBtn" class="primary" type="button">复制</button>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </main>
     </div>
+
+    <div id="toast" class="toast"></div>
 
     <div id="editorModal" class="modal hidden" role="dialog" aria-modal="true">
       <form id="editorForm" class="modal-card">
-        <h2 id="editorTitle">添加提示词</h2>
-        <label>标题<input id="fieldTitle" required maxlength="40" /></label>
-        <label>提示词内容<textarea id="fieldContent" required rows="4"></textarea></label>
-        <label>分类
-          <select id="fieldCategory"></select>
-        </label>
-        <label>标签（用逗号分隔）<input id="fieldTags" placeholder="例如：人物, 光影" /></label>
-        <div class="image-picker">
-          <div id="editorPreview" class="editor-preview" title="点击选择预览图">未选择预览图，点击此处选择</div>
-          <div class="image-picker-actions">
-            <button id="pickImageBtn" class="ghost" type="button">选择预览图</button>
-            <button id="clearImageBtn" class="ghost" type="button">移除预览图</button>
+        <header>
+          <h3 id="editorTitle">添加提示词</h3>
+          <button id="cancelEditorBtn" class="icon close" type="button">×</button>
+        </header>
+        <div class="modal-body">
+          <label>中文标题<input id="fieldTitle" required maxlength="40" /></label>
+          <label>提示词内容<textarea id="fieldContent" required rows="3" placeholder="例如：masterpiece 或 (blue eyes:1.2)"></textarea></label>
+          <label>分类<select id="fieldCategory"></select></label>
+          <label>中文对照<input id="fieldZh" maxlength="40" placeholder="可选" /></label>
+          <div class="image-picker">
+            <div id="editorPreview" class="editor-preview" title="点击选择预览图">未选择预览图，点击此处选择</div>
+            <div class="row">
+              <button id="pickImageBtn" class="ghost" type="button">选择预览图</button>
+              <button id="clearImageBtn" class="ghost" type="button">移除预览图</button>
+            </div>
           </div>
         </div>
-        <div class="modal-actions">
-          <button id="cancelEditorBtn" class="ghost" type="button">取消</button>
+        <footer>
+          <button id="cancelEditorBtn2" class="ghost" type="button">取消</button>
           <button class="primary" type="submit">保存</button>
-        </div>
+        </footer>
       </form>
     </div>
 
     <div id="categoryModal" class="modal hidden" role="dialog" aria-modal="true">
       <form id="categoryForm" class="modal-card">
-        <h2>创建新分类</h2>
-        <label>分类名称<input id="fieldCategoryName" required maxlength="20" placeholder="例如：镜头语言" /></label>
-        <p id="categoryError" class="form-error hidden"></p>
-        <div class="modal-actions">
-          <button id="cancelCategoryBtn" class="ghost" type="button">取消</button>
-          <button class="primary" type="submit">创建</button>
+        <header>
+          <h3>创建新分类</h3>
+          <button id="cancelCategoryBtn" class="icon close" type="button">×</button>
+        </header>
+        <div class="modal-body">
+          <label>分类名称<input id="fieldCategoryName" required maxlength="20" placeholder="例如：镜头语言" /></label>
+          <p id="categoryError" class="form-error hidden"></p>
         </div>
+        <footer>
+          <button id="cancelCategoryBtn2" class="ghost" type="button">取消</button>
+          <button class="primary" type="submit">创建</button>
+        </footer>
       </form>
+    </div>
+
+    <div id="parseModal" class="modal hidden" role="dialog" aria-modal="true">
+      <form id="parseForm" class="modal-card">
+        <header>
+          <h3>逆向识别提示词</h3>
+          <button id="cancelParseBtn" class="icon close" type="button">×</button>
+        </header>
+        <div class="modal-body">
+          <textarea id="parseInput" rows="5" placeholder="masterpiece, best quality, (blue eyes:1.2)"></textarea>
+          <p class="muted">会按逗号拆分，并在词库里勾选能对上的提示词。</p>
+        </div>
+        <footer>
+          <button id="cancelParseBtn2" class="ghost" type="button">取消</button>
+          <button class="primary" type="submit">识别并勾选</button>
+        </footer>
+      </form>
+    </div>
+
+    <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <header>
+          <h3>设置</h3>
+          <button id="closeSettingsBtn" class="icon close" type="button">×</button>
+        </header>
+        <div class="modal-body settings">
+          <div class="set-row">
+            <div><b>界面主题</b><small>白色模式适合白天看，选完立刻生效</small></div>
+            <select id="setTheme">
+              <option value="dark">深色（默认）</option>
+              <option value="light">白色</option>
+            </select>
+          </div>
+          <p class="muted">键盘：按 <kbd>/</kbd> 聚焦搜索，按 <kbd>Esc</kbd> 关闭弹窗，按住 <kbd>Shift</kbd> 点击标签会以权重 1.2 加入。</p>
+        </div>
+      </div>
     </div>
 
     <script src="../shared/join-prompts.js"></script>

@@ -4,7 +4,10 @@ const state = {
   categoryId: "all",
   query: "",
   currentId: null,
-  selectedIds: [],
+  mode: "pos",
+  posIds: [],
+  negIds: [],
+  showZh: true,
   editingId: null,
   pendingImagePath: null,
   pendingImagePreview: "",
@@ -22,23 +25,28 @@ const els = {
   previewMeta: document.getElementById("previewMeta"),
   previewTitle: document.getElementById("previewTitle"),
   previewContent: document.getElementById("previewContent"),
-  previewTags: document.getElementById("previewTags"),
   selectedList: document.getElementById("selectedList"),
   selectedCount: document.getElementById("selectedCount"),
   joinedText: document.getElementById("joinedText"),
-  copyStatus: document.getElementById("copyStatus"),
+  chkZh: document.getElementById("chkZh"),
+  libStat: document.getElementById("libStat"),
   editorModal: document.getElementById("editorModal"),
   editorForm: document.getElementById("editorForm"),
   editorTitle: document.getElementById("editorTitle"),
   fieldTitle: document.getElementById("fieldTitle"),
   fieldContent: document.getElementById("fieldContent"),
   fieldCategory: document.getElementById("fieldCategory"),
-  fieldTags: document.getElementById("fieldTags"),
+  fieldZh: document.getElementById("fieldZh"),
   editorPreview: document.getElementById("editorPreview"),
   categoryModal: document.getElementById("categoryModal"),
   categoryForm: document.getElementById("categoryForm"),
   fieldCategoryName: document.getElementById("fieldCategoryName"),
   categoryError: document.getElementById("categoryError"),
+  parseModal: document.getElementById("parseModal"),
+  parseInput: document.getElementById("parseInput"),
+  settingsModal: document.getElementById("settingsModal"),
+  setTheme: document.getElementById("setTheme"),
+  toast: document.getElementById("toast"),
 };
 
 function persistable() {
@@ -56,24 +64,12 @@ async function persist() {
 function applyData(data) {
   state.categories = data.categories || [];
   state.prompts = data.prompts || [];
-  if (state.currentId && !state.prompts.some((item) => item.id === state.currentId)) {
-    state.currentId = null;
-  }
-  state.selectedIds = state.selectedIds.filter((id) => state.prompts.some((item) => item.id === id));
+  const ids = new Set(state.prompts.map((item) => item.id));
+  if (state.currentId && !ids.has(state.currentId)) state.currentId = null;
+  state.posIds = state.posIds.filter((id) => ids.has(id));
+  state.negIds = state.negIds.filter((id) => ids.has(id));
+  els.libStat.textContent = `${state.prompts.length} 条提示词 · ${Math.max(state.categories.length - 1, 0)} 个分类`;
   render();
-}
-
-function visiblePrompts() {
-  const query = state.query.trim().toLowerCase();
-  return state.prompts.filter((prompt) => {
-    const inCategory = state.categoryId === "all" || prompt.categoryId === state.categoryId;
-    if (!inCategory) return false;
-    if (!query) return true;
-    const haystack = [prompt.title, prompt.content, ...(prompt.tags || []), categoryName(prompt.categoryId)]
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(query);
-  });
 }
 
 function categoryName(id) {
@@ -84,25 +80,47 @@ function currentPrompt() {
   return state.prompts.find((item) => item.id === state.currentId) || null;
 }
 
+function activeIds() {
+  return state.mode === "neg" ? state.negIds : state.posIds;
+}
+
+function setActiveIds(ids) {
+  if (state.mode === "neg") state.negIds = ids;
+  else state.posIds = ids;
+}
+
 function selectedPrompts() {
-  return state.selectedIds
+  return activeIds()
     .map((id) => state.prompts.find((item) => item.id === id))
     .filter(Boolean);
 }
 
-function setCurrent(id) {
-  state.currentId = id;
-  renderPreview();
-  renderGrid();
+function fragmentOf(prompt) {
+  const content = String(prompt.content || "").trim();
+  const weight = Number(prompt.weight || 1);
+  if (!content) return "";
+  if (!weight || Math.abs(weight - 1) < 0.001) return content;
+  if (/\([^)]+:\s*\d/.test(content)) return content;
+  return `(${content}:${Number(weight.toFixed(2))})`;
 }
 
-function toggleSelected(id, force) {
-  const exists = state.selectedIds.includes(id);
-  const next = typeof force === "boolean" ? force : !exists;
-  if (next && !exists) state.selectedIds.push(id);
-  if (!next) state.selectedIds = state.selectedIds.filter((item) => item !== id);
-  renderJoin();
-  renderGrid();
+function toast(message) {
+  els.toast.textContent = message;
+  els.toast.classList.add("show");
+  clearTimeout(els.toast._timer);
+  els.toast._timer = setTimeout(() => els.toast.classList.remove("show"), 1600);
+}
+
+function visiblePrompts() {
+  const query = state.query.trim().toLowerCase();
+  return state.prompts.filter((prompt) => {
+    const inCategory = state.categoryId === "all" || prompt.categoryId === state.categoryId;
+    if (!query) return inCategory;
+    const haystack = [prompt.title, prompt.zh, prompt.content, ...(prompt.tags || []), categoryName(prompt.categoryId)]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(query);
+  });
 }
 
 function renderCategories() {
@@ -114,79 +132,101 @@ function renderCategories() {
         : state.prompts.filter((item) => item.categoryId === category.id).length;
     const button = document.createElement("button");
     button.type = "button";
-    button.className = category.id === state.categoryId ? "active" : "";
-    const name = document.createElement("span");
-    name.textContent = category.name;
-    const total = document.createElement("span");
-    total.textContent = String(count);
-    button.append(name, total);
+    button.className = `cat-item${category.id === state.categoryId ? " active" : ""}`;
+    button.innerHTML = `<span class="ico"></span><span class="nm"></span><span class="ct"></span>`;
+    button.querySelector(".ico").textContent = category.icon || "•";
+    button.querySelector(".nm").textContent = category.name;
+    button.querySelector(".ct").textContent = String(count);
     button.addEventListener("click", () => {
       state.categoryId = category.id;
+      if (category.id === "negative" || category.name.includes("负面")) state.mode = "neg";
+      else if (state.mode === "neg" && category.id !== "all") state.mode = "pos";
+      else if (category.id === "all") state.mode = "pos";
       render();
     });
     els.categoryList.appendChild(button);
   }
 }
 
+function makeChip(prompt) {
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "chip";
+  if (activeIds().includes(prompt.id) || state.negIds.includes(prompt.id) || state.posIds.includes(prompt.id)) {
+    chip.classList.add("on");
+  }
+  if (prompt.id === state.currentId) chip.classList.add("current");
+  if (prompt.imageUrl) {
+    const img = document.createElement("img");
+    img.className = "chip-thumb";
+    img.src = prompt.imageUrl;
+    img.alt = "";
+    img.title = "点击更换预览图";
+    img.addEventListener("click", (event) => {
+      event.stopPropagation();
+      state.currentId = prompt.id;
+      attachImageToPrompt(prompt.id).catch((error) => window.alert(error.message));
+    });
+    chip.appendChild(img);
+  } else {
+    const badge = document.createElement("span");
+    badge.className = "chip-img";
+    badge.textContent = "图";
+    badge.title = "点击添加预览图";
+    badge.addEventListener("click", (event) => {
+      event.stopPropagation();
+      state.currentId = prompt.id;
+      attachImageToPrompt(prompt.id).catch((error) => window.alert(error.message));
+    });
+    chip.appendChild(badge);
+  }
+  const en = document.createElement("span");
+  en.textContent = prompt.content;
+  chip.appendChild(en);
+  if (state.showZh && (prompt.zh || prompt.title) && (prompt.zh || prompt.title) !== prompt.content) {
+    const zh = document.createElement("span");
+    zh.className = "zh";
+    zh.textContent = prompt.zh || prompt.title;
+    chip.appendChild(zh);
+  }
+  chip.addEventListener("click", (event) => {
+    state.currentId = prompt.id;
+    if (prompt.categoryId === "negative") state.mode = "neg";
+    toggleSelected(prompt.id, event.shiftKey ? 1.2 : null);
+    render();
+  });
+  return chip;
+}
+
 function renderGrid() {
   const items = visiblePrompts();
+  const searching = Boolean(state.query.trim());
   const currentCategory = state.categories.find((item) => item.id === state.categoryId);
-  els.centerTitle.textContent = currentCategory?.name || "全部提示词";
-  els.resultCount.textContent = `${items.length} 条`;
+  els.centerTitle.textContent = searching ? `搜索：${state.query.trim()}` : currentCategory?.name || "全部";
+  els.resultCount.textContent = `${items.length} 项`;
   els.promptGrid.innerHTML = "";
   els.emptyState.classList.toggle("hidden", items.length > 0);
 
-  for (const prompt of items) {
-    const card = document.createElement("article");
-    card.className = "card";
-    if (prompt.id === state.currentId) card.classList.add("current");
-    if (state.selectedIds.includes(prompt.id)) card.classList.add("selected");
-    card.dataset.id = prompt.id;
-
-    const thumb = document.createElement("div");
-    thumb.className = "card-thumb";
-    thumb.title = prompt.imageUrl ? "点击更换预览图" : "点击添加预览图";
-    if (prompt.imageUrl) {
-      const img = document.createElement("img");
-      img.src = prompt.imageUrl;
-      img.alt = prompt.title;
-      thumb.appendChild(img);
+  if (state.categoryId === "all" || searching) {
+    const groups = new Map();
+    for (const prompt of items) {
+      const key = prompt.categoryId;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(prompt);
     }
-    const hint = document.createElement("span");
-    hint.className = "card-thumb-hint";
-    hint.textContent = prompt.imageUrl ? "点击更换图片" : "点击添加图片";
-    thumb.appendChild(hint);
-    thumb.addEventListener("click", (event) => {
-      event.stopPropagation();
-      attachImageToPrompt(prompt.id).catch((error) => window.alert(error.message));
-    });
-
-    const body = document.createElement("div");
-    body.className = "card-body";
-    body.innerHTML = `
-      <h3></h3>
-      <p></p>
-      <div class="card-tags"></div>
-      <div class="card-foot">
-        <span class="tag"></span>
-        <label class="check"><input type="checkbox" />加入拼接</label>
-      </div>
-    `;
-    body.querySelector("h3").textContent = prompt.title;
-    body.querySelector("p").textContent = prompt.content;
-    body.querySelector(".card-tags").textContent = (prompt.tags || []).join(" · ");
-    body.querySelector(".tag").textContent = categoryName(prompt.categoryId);
-    const checkbox = body.querySelector("input");
-    checkbox.checked = state.selectedIds.includes(prompt.id);
-    checkbox.addEventListener("click", (event) => event.stopPropagation());
-    checkbox.addEventListener("change", () => {
-      setCurrent(prompt.id);
-      toggleSelected(prompt.id, checkbox.checked);
-    });
-
-    card.append(thumb, body);
-    card.addEventListener("click", () => setCurrent(prompt.id));
-    els.promptGrid.appendChild(card);
+    for (const category of state.categories.filter((item) => item.id !== "all")) {
+      const list = groups.get(category.id);
+      if (!list?.length) continue;
+      const title = document.createElement("div");
+      title.className = "group-title";
+      title.innerHTML = `<b></b><span></span>`;
+      title.querySelector("b").textContent = `${category.icon || ""} ${category.name}`;
+      title.querySelector("span").textContent = String(list.length);
+      els.promptGrid.appendChild(title);
+      list.forEach((prompt) => els.promptGrid.appendChild(makeChip(prompt)));
+    }
+  } else {
+    items.forEach((prompt) => els.promptGrid.appendChild(makeChip(prompt)));
   }
 }
 
@@ -195,12 +235,9 @@ function renderPreview() {
   els.previewBox.innerHTML = "";
   if (!prompt) {
     els.previewBox.innerHTML = `<p class="muted">点击中间的提示词查看预览图</p>`;
-    els.previewBox.classList.remove("clickable");
     els.previewMeta.classList.add("hidden");
     return;
   }
-
-  els.previewBox.classList.add("clickable");
   if (prompt.imageUrl) {
     const img = document.createElement("img");
     img.src = prompt.imageUrl;
@@ -211,49 +248,92 @@ function renderPreview() {
   hint.className = "preview-hint";
   hint.textContent = prompt.imageUrl ? "点击更换图片" : "还没有预览图，点击添加图片";
   els.previewBox.appendChild(hint);
-
   els.previewMeta.classList.remove("hidden");
-  els.previewTitle.textContent = prompt.title;
+  els.previewTitle.textContent = prompt.zh || prompt.title;
   els.previewContent.textContent = prompt.content;
-  els.previewTags.textContent = (prompt.tags || []).length ? `标签：${prompt.tags.join(" · ")}` : "";
 }
 
 function renderJoin() {
+  document.querySelectorAll("#modeSeg button").forEach((button) => {
+    button.classList.toggle("active", button.dataset.mode === state.mode);
+  });
   const items = selectedPrompts();
-  els.selectedCount.textContent = `${items.length} 条`;
+  els.selectedCount.textContent = `${items.length} 个标签`;
   els.selectedList.innerHTML = "";
-  for (const prompt of items) {
-    const li = document.createElement("li");
-    const name = document.createElement("span");
-    name.textContent = prompt.title;
-    const actions = document.createElement("span");
-    const up = document.createElement("button");
-    up.type = "button";
-    up.textContent = "上移";
-    up.addEventListener("click", () => moveSelected(prompt.id, -1));
-    const down = document.createElement("button");
-    down.type = "button";
-    down.textContent = "下移";
-    down.addEventListener("click", () => moveSelected(prompt.id, 1));
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.textContent = "移除";
-    remove.addEventListener("click", () => toggleSelected(prompt.id, false));
-    actions.append(up, down, remove);
-    li.append(name, actions);
-    els.selectedList.appendChild(li);
+  if (!items.length) {
+    els.selectedList.innerHTML = `<div class="sel-empty">${
+      state.mode === "pos" ? "还没有选择提示词<br>点击中间标签即可加入，Shift+点击 = 权重 1.2" : "负面提示词为空<br>切到「负面」后可以挑选"
+    }</div>`;
   }
-  els.joinedText.value = window.joinComfyPrompts(items.map((item) => item.content));
+  items.forEach((prompt) => {
+    const row = document.createElement("div");
+    row.className = "sel-item";
+    row.innerHTML = `<button data-act="up">↑</button><button data-act="down">↓</button><span class="sel-txt"></span><button data-act="dec">−</button><button data-act="inc">＋</button><button data-act="del">×</button>`;
+    const label = row.querySelector(".sel-txt");
+    label.textContent = prompt.content;
+    if (state.showZh && (prompt.zh || prompt.title)) {
+      const zh = document.createElement("span");
+      zh.className = "zh";
+      zh.textContent = prompt.zh || prompt.title;
+      label.appendChild(zh);
+    }
+    if (prompt.weight && prompt.weight !== 1) {
+      const w = document.createElement("span");
+      w.className = "w";
+      w.textContent = `×${prompt.weight}`;
+      label.appendChild(w);
+    }
+    row.addEventListener("click", (event) => {
+      const act = event.target.dataset.act;
+      if (!act) {
+        state.currentId = prompt.id;
+        renderPreview();
+        renderGrid();
+        return;
+      }
+      if (act === "del") toggleSelected(prompt.id, false);
+      if (act === "up") moveSelected(prompt.id, -1);
+      if (act === "down") moveSelected(prompt.id, 1);
+      if (act === "inc") changeWeight(prompt.id, 0.05);
+      if (act === "dec") changeWeight(prompt.id, -0.05);
+    });
+    els.selectedList.appendChild(row);
+  });
+  els.joinedText.value = window.joinComfyPrompts(items.map(fragmentOf));
+}
+
+function toggleSelected(id, force) {
+  const prompt = state.prompts.find((item) => item.id === id);
+  if (!prompt) return;
+  const ids = activeIds();
+  const exists = ids.includes(id);
+  const next = typeof force === "boolean" ? force : !exists;
+  if (next && !exists) {
+    if (typeof force === "number") prompt.weight = force;
+    setActiveIds([...ids, id]);
+  }
+  if (!next) setActiveIds(ids.filter((item) => item !== id));
+  renderJoin();
+  renderGrid();
+  renderPreview();
 }
 
 function moveSelected(id, delta) {
-  const index = state.selectedIds.indexOf(id);
+  const ids = [...activeIds()];
+  const index = ids.indexOf(id);
   const next = index + delta;
-  if (index < 0 || next < 0 || next >= state.selectedIds.length) return;
-  const copy = [...state.selectedIds];
-  [copy[index], copy[next]] = [copy[next], copy[index]];
-  state.selectedIds = copy;
+  if (index < 0 || next < 0 || next >= ids.length) return;
+  [ids[index], ids[next]] = [ids[next], ids[index]];
+  setActiveIds(ids);
   renderJoin();
+}
+
+function changeWeight(id, delta) {
+  const prompt = state.prompts.find((item) => item.id === id);
+  if (!prompt) return;
+  const next = Math.min(2, Math.max(0.1, Number(((prompt.weight || 1) + delta).toFixed(2))));
+  prompt.weight = next;
+  persist().catch((error) => window.alert(error.message));
 }
 
 function renderEditorCategories() {
@@ -285,74 +365,22 @@ function openEditor(prompt) {
   state.clearImage = false;
   state.pendingImagePreview = prompt?.imageUrl || "";
   els.editorTitle.textContent = editing ? "编辑提示词" : "添加提示词";
-  if (!editing && state.categoryId !== "all") {
-    prompt = { ...(prompt || {}), categoryId: state.categoryId };
-  }
   els.fieldTitle.value = prompt?.title || "";
   els.fieldContent.value = prompt?.content || "";
-  els.fieldCategory.value = prompt?.categoryId || "quality";
-  els.fieldTags.value = (prompt?.tags || []).join(", ");
+  els.fieldZh.value = prompt?.zh || "";
   renderEditorCategories();
-  if (prompt?.categoryId) els.fieldCategory.value = prompt.categoryId;
+  els.fieldCategory.value =
+    prompt?.categoryId || (state.categoryId !== "all" ? state.categoryId : state.categories.find((item) => item.id !== "all")?.id || "");
   renderEditorPreview();
   els.editorModal.classList.remove("hidden");
   els.fieldTitle.focus();
 }
 
-function closeEditor() {
+function closeModals() {
   els.editorModal.classList.add("hidden");
-}
-
-function parseTags(value) {
-  return value
-    .split(/[,，]/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
-async function saveEditor(event) {
-  event.preventDefault();
-  const title = els.fieldTitle.value.trim();
-  const content = els.fieldContent.value.trim();
-  if (!title || !content) return;
-
-  const id = state.editingId || (await window.promptApi.newId());
-  const existing = state.prompts.find((item) => item.id === id);
-  let imageName = existing?.imageName || "";
-  let imageUrl = existing?.imageUrl || "";
-
-  if (state.clearImage && imageName) {
-    await window.promptApi.removeImage(imageName);
-    imageName = "";
-    imageUrl = "";
-  }
-
-  if (state.pendingImagePath) {
-    const attached = await window.promptApi.attachImage(id, state.pendingImagePath);
-    imageName = attached.imageName;
-    imageUrl = attached.imageUrl;
-  }
-
-  const next = {
-    id,
-    title,
-    content,
-    categoryId: els.fieldCategory.value,
-    tags: parseTags(els.fieldTags.value),
-    imageName,
-    imageUrl,
-    createdAt: existing?.createdAt || Date.now(),
-    updatedAt: Date.now(),
-  };
-
-  if (existing) {
-    state.prompts = state.prompts.map((item) => (item.id === id ? next : item));
-  } else {
-    state.prompts.unshift(next);
-  }
-  state.currentId = id;
-  await persist();
-  closeEditor();
+  els.categoryModal.classList.add("hidden");
+  els.parseModal.classList.add("hidden");
+  els.settingsModal.classList.add("hidden");
 }
 
 function fileUrl(filePath) {
@@ -385,16 +413,62 @@ async function attachImageToPrompt(promptId) {
   await persist();
 }
 
+async function saveEditor(event) {
+  event.preventDefault();
+  const title = els.fieldTitle.value.trim();
+  const content = els.fieldContent.value.trim();
+  if (!title || !content) return;
+  const id = state.editingId || (await window.promptApi.newId());
+  const existing = state.prompts.find((item) => item.id === id);
+  let imageName = existing?.imageName || "";
+  let imageUrl = existing?.imageUrl || "";
+  if (state.clearImage && imageName) {
+    await window.promptApi.removeImage(imageName);
+    imageName = "";
+    imageUrl = "";
+  }
+  if (state.pendingImagePath) {
+    const attached = await window.promptApi.attachImage(id, state.pendingImagePath);
+    imageName = attached.imageName;
+    imageUrl = attached.imageUrl;
+  }
+  const next = {
+    id,
+    title,
+    zh: els.fieldZh.value.trim() || title,
+    content,
+    categoryId: els.fieldCategory.value,
+    tags: existing?.tags || [],
+    imageName,
+    imageUrl,
+    weight: existing?.weight || 1,
+    createdAt: existing?.createdAt || Date.now(),
+    updatedAt: Date.now(),
+  };
+  if (existing) state.prompts = state.prompts.map((item) => (item.id === id ? next : item));
+  else state.prompts.unshift(next);
+  state.currentId = id;
+  await persist();
+  closeModals();
+}
+
+async function deleteCurrent() {
+  const prompt = currentPrompt();
+  if (!prompt) return;
+  if (!window.confirm(`确定删除「${prompt.zh || prompt.title}」吗？`)) return;
+  if (prompt.imageName) await window.promptApi.removeImage(prompt.imageName);
+  state.prompts = state.prompts.filter((item) => item.id !== prompt.id);
+  state.posIds = state.posIds.filter((id) => id !== prompt.id);
+  state.negIds = state.negIds.filter((id) => id !== prompt.id);
+  state.currentId = null;
+  await persist();
+}
+
 function openCategoryModal() {
   els.fieldCategoryName.value = "";
   els.categoryError.classList.add("hidden");
-  els.categoryError.textContent = "";
   els.categoryModal.classList.remove("hidden");
   els.fieldCategoryName.focus();
-}
-
-function closeCategoryModal() {
-  els.categoryModal.classList.add("hidden");
 }
 
 async function saveCategory(event) {
@@ -405,29 +479,58 @@ async function saveCategory(event) {
     els.categoryError.classList.remove("hidden");
     return;
   }
-  const exists = state.categories.some((item) => item.name === name);
-  if (exists) {
+  if (state.categories.some((item) => item.name === name)) {
     els.categoryError.textContent = "这个分类已经存在";
     els.categoryError.classList.remove("hidden");
     return;
   }
   const id = await window.promptApi.newId();
-  state.categories.push({ id, name });
+  state.categories.push({ id, name, icon: "★" });
   state.categoryId = id;
   await persist();
-  closeCategoryModal();
+  closeModals();
 }
 
-async function deleteCurrent() {
-  const prompt = currentPrompt();
-  if (!prompt) return;
-  const ok = window.confirm(`确定删除「${prompt.title}」吗？`);
-  if (!ok) return;
-  if (prompt.imageName) await window.promptApi.removeImage(prompt.imageName);
-  state.prompts = state.prompts.filter((item) => item.id !== prompt.id);
-  state.selectedIds = state.selectedIds.filter((id) => id !== prompt.id);
-  state.currentId = null;
-  await persist();
+function applyTheme(theme) {
+  const next = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("pg_theme", next);
+  els.setTheme.value = next;
+}
+
+function parsePromptText(text) {
+  const pieces = String(text || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  let matched = 0;
+  for (const piece of pieces) {
+    const bare = piece.replace(/^\(+|\)+$/g, "").replace(/:[\d.]+$/, "").trim().toLowerCase();
+    const prompt = state.prompts.find((item) => item.content.trim().toLowerCase() === bare || item.content.trim().toLowerCase() === piece.toLowerCase());
+    if (!prompt) continue;
+    state.currentId = prompt.id;
+    if (prompt.categoryId === "negative") state.mode = "neg";
+    else state.mode = "pos";
+    const ids = activeIds();
+    if (!ids.includes(prompt.id)) setActiveIds([...ids, prompt.id]);
+    matched += 1;
+  }
+  render();
+  toast(matched ? `已勾选 ${matched} 条提示词` : "没有识别到词库中的提示词");
+}
+
+function randomCombo() {
+  const picks = [];
+  for (const category of state.categories.filter((item) => item.id !== "all" && item.id !== "negative")) {
+    const list = state.prompts.filter((item) => item.categoryId === category.id);
+    if (!list.length) continue;
+    picks.push(list[Math.floor(Math.random() * list.length)]);
+  }
+  state.mode = "pos";
+  state.posIds = picks.slice(0, 8).map((item) => item.id);
+  state.currentId = state.posIds[0] || null;
+  render();
+  toast("已随机组合一组提示词");
 }
 
 function render() {
@@ -442,24 +545,12 @@ function bind() {
     state.query = els.searchInput.value;
     renderGrid();
   });
-  document.getElementById("newPromptBtn").addEventListener("click", () => openEditor(null));
+  els.chkZh.addEventListener("change", () => {
+    state.showZh = els.chkZh.checked;
+    render();
+  });
   document.getElementById("addPromptBtn").addEventListener("click", () => openEditor(null));
   document.getElementById("createCategoryBtn").addEventListener("click", openCategoryModal);
-  document.getElementById("cancelCategoryBtn").addEventListener("click", closeCategoryModal);
-  els.categoryForm.addEventListener("submit", (event) => {
-    saveCategory(event).catch((error) => window.alert(error.message));
-  });
-  els.categoryModal.addEventListener("click", (event) => {
-    if (event.target === els.categoryModal) closeCategoryModal();
-  });
-  els.previewBox.addEventListener("click", () => {
-    const prompt = currentPrompt();
-    if (!prompt) return;
-    attachImageToPrompt(prompt.id).catch((error) => window.alert(error.message));
-  });
-  els.editorPreview.addEventListener("click", () => {
-    pickEditorImage().catch((error) => window.alert(error.message));
-  });
   document.getElementById("editCurrentBtn").addEventListener("click", () => {
     const prompt = currentPrompt();
     if (prompt) openEditor(prompt);
@@ -468,40 +559,80 @@ function bind() {
     deleteCurrent().catch((error) => window.alert(error.message));
   });
   document.getElementById("clearSelectedBtn").addEventListener("click", () => {
-    state.selectedIds = [];
-    renderJoin();
-    renderGrid();
+    setActiveIds([]);
+    render();
   });
   document.getElementById("copyJoinedBtn").addEventListener("click", async () => {
     const text = els.joinedText.value;
     if (!text) {
-      els.copyStatus.textContent = "还没有可复制的拼接结果";
-      els.copyStatus.classList.remove("ok");
+      toast("还没有内容可以复制");
       return;
     }
     await window.promptApi.copyText(text);
-    els.copyStatus.textContent = "已复制到剪贴板";
-    els.copyStatus.classList.add("ok");
+    toast("已复制到剪贴板");
   });
-  document.getElementById("cancelEditorBtn").addEventListener("click", closeEditor);
-  document.getElementById("pickImageBtn").addEventListener("click", () => {
-    pickEditorImage().catch((error) => window.alert(error.message));
+  document.querySelectorAll("#modeSeg button").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.mode = button.dataset.mode;
+      render();
+    });
   });
+  els.previewBox.addEventListener("click", () => {
+    const prompt = currentPrompt();
+    if (!prompt) return;
+    attachImageToPrompt(prompt.id).catch((error) => window.alert(error.message));
+  });
+  els.editorPreview.addEventListener("click", () => pickEditorImage().catch((error) => window.alert(error.message)));
+  document.getElementById("pickImageBtn").addEventListener("click", () => pickEditorImage().catch((error) => window.alert(error.message)));
   document.getElementById("clearImageBtn").addEventListener("click", () => {
     state.pendingImagePath = null;
     state.pendingImagePreview = "";
     state.clearImage = true;
     renderEditorPreview();
   });
-  els.editorForm.addEventListener("submit", (event) => {
-    saveEditor(event).catch((error) => window.alert(error.message));
+  document.getElementById("cancelEditorBtn").addEventListener("click", closeModals);
+  document.getElementById("cancelEditorBtn2").addEventListener("click", closeModals);
+  document.getElementById("cancelCategoryBtn").addEventListener("click", closeModals);
+  document.getElementById("cancelCategoryBtn2").addEventListener("click", closeModals);
+  document.getElementById("cancelParseBtn").addEventListener("click", closeModals);
+  document.getElementById("cancelParseBtn2").addEventListener("click", closeModals);
+  document.getElementById("closeSettingsBtn").addEventListener("click", closeModals);
+  document.getElementById("parseBtn").addEventListener("click", () => {
+    els.parseInput.value = "";
+    els.parseModal.classList.remove("hidden");
   });
-  els.editorModal.addEventListener("click", (event) => {
-    if (event.target === els.editorModal) closeEditor();
+  document.getElementById("randomBtn").addEventListener("click", randomCombo);
+  document.getElementById("settingsBtn").addEventListener("click", () => els.settingsModal.classList.remove("hidden"));
+  document.getElementById("exportBtn").addEventListener("click", async () => {
+    const ok = await window.promptApi.exportData(persistable());
+    if (ok) toast("已导出提示词库");
+  });
+  document.getElementById("importBtn").addEventListener("click", async () => {
+    const data = await window.promptApi.importData();
+    if (data) {
+      applyData(data);
+      toast("已导入提示词库");
+    }
+  });
+  els.setTheme.addEventListener("change", () => applyTheme(els.setTheme.value));
+  els.editorForm.addEventListener("submit", (event) => saveEditor(event).catch((error) => window.alert(error.message)));
+  els.categoryForm.addEventListener("submit", (event) => saveCategory(event).catch((error) => window.alert(error.message)));
+  document.getElementById("parseForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    parsePromptText(els.parseInput.value);
+    closeModals();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "/" && document.activeElement !== els.searchInput) {
+      event.preventDefault();
+      els.searchInput.focus();
+    }
+    if (event.key === "Escape") closeModals();
   });
 }
 
 async function boot() {
+  applyTheme(localStorage.getItem("pg_theme") || "dark");
   bind();
   const data = await window.promptApi.load();
   applyData(data);
