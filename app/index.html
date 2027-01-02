@@ -13,7 +13,7 @@
     } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }
   })();
 </script>
-<title>Prompt Forge 1.2.0 · 动漫提示词生成器</title>
+<title>Prompt Forge 1.3.0 · 动漫提示词生成器</title>
 <style>
 /* ============ 基础 ============ */
 :root{
@@ -793,7 +793,7 @@ select:focus,input:focus{border-color:var(--accent)}
     <div class="brand">
       <span class="logo">◆</span>
       <div class="brand-txt">
-        <h1>Prompt Forge <span class="app-ver" id="appVer">1.2.0</span></h1>
+        <h1>Prompt Forge <span class="app-ver" id="appVer">1.3.0</span></h1>
         <p id="libStat">加载中…</p>
       </div>
     </div>
@@ -1004,7 +1004,7 @@ select:focus,input:focus{border-color:var(--accent)}
     <div class="modal-body settings">
       <div class="set-row">
         <div><b>版本</b><small>用来区分不同安装包和便携版</small></div>
-        <span id="setVersion">1.2.0</span>
+        <span id="setVersion">1.3.0</span>
       </div>
       <div class="set-row">
         <div><b>界面主题</b><small>白色模式适合白天看，选完立刻生效</small></div>
@@ -1014,7 +1014,7 @@ select:focus,input:focus{border-color:var(--accent)}
         </select>
       </div>
       <div class="set-row">
-        <div><b>显示 NSFW 标签</b><small>默认打开。只影响主标签库显示：关掉时 13 个成人分类不出现，已选的、输入的、出图的一点都不受影响</small></div>
+        <div><b>显示 NSFW 标签</b><small>默认打开。只影响主标签库显示：关掉时成人分类不出现，已选的、输入的内容不受影响</small></div>
         <input id="setNsfw" type="checkbox" checked>
       </div>
       <div class="set-row">
@@ -5954,7 +5954,7 @@ ${catalogSummary()}
           type: 'object',
           properties: {
             query: { type: 'string', description: '检索关键词，中文或英文均可，例如「银发」「night street」「和服」' },
-            category: { type: 'string', description: '可选，限定侧栏分类 id，例如 quality、hair_color、dress、indoor、neg_quality' },
+            category: { type: 'string', description: '可选，限定侧栏分类 id，例如 style、hair、clothing、scene、negative' },
             limit: { type: 'integer', description: '返回条数，默认 30，最大 60' }
           },
           required: ['query']
@@ -6316,19 +6316,16 @@ ${catalogSummary()}
     if (tags.length) CATS.push({ id: raw.id, name: raw.name, icon: raw.icon || '•', tags });
   });
 
-  /* 侧栏改用更细的分类。原库标签全部保留，只换分组。 */
+  /* 侧栏改用更短的分类，并去掉不常用标签。 */
   (function rebuildFineCategories() {
     if (typeof window.pgClassifyTag !== 'function' || !Array.isArray(window.PG_FINE_CATS)) return;
-    const before = CATS.reduce((n, c) => n + c.tags.length, 0);
     const buckets = new Map();
-    const nsfw = [];
     CATS.forEach(cat => {
-      if (/^nsfw_/.test(cat.id)) {
-        nsfw.push(cat);
-        return;
-      }
       cat.tags.forEach(tag => {
-        const id = window.pgClassifyTag({ en: tag.en, zh: tag.zh, cat: cat.id });
+        const item = { en: tag.en, zh: tag.zh, cat: cat.id };
+        if (typeof window.pgKeepTag === 'function' && !window.pgKeepTag(item)) return;
+        const id = window.pgClassifyTag(item);
+        if (!id) return;
         if (!buckets.has(id)) buckets.set(id, []);
         buckets.get(id).push(tag);
       });
@@ -6342,9 +6339,7 @@ ${catalogSummary()}
     buckets.forEach((tags, id) => {
       if (tags.length) next.push({ id: id || 'other', name: '其他', icon: '•', tags });
     });
-    nsfw.forEach(cat => next.push(cat));
-    const after = next.reduce((n, c) => n + c.tags.length, 0);
-    if (after !== before) return;
+    if (!next.length) return;
     CATS.length = 0;
     next.forEach(cat => CATS.push(cat));
   })();
@@ -6492,12 +6487,12 @@ ${catalogSummary()}
     cat.tags.forEach(t => { if (!RANK.has(norm(t.en))) RANK.set(norm(t.en), 5); });
   });
   // 角色名排在画师分类之后、人物分类之前
-  const artistIdx = ORDER_IDS.reduce((n, id, i) => id.indexOf('artist_') === 0 ? i : n, -1);
+  const artistIdx = ORDER_IDS.reduce((n, id, i) => id === 'artist' || id.indexOf('artist_') === 0 ? i : n, -1);
   const charRank = artistIdx >= 0 ? 10 + artistIdx * 10 + 5 : 25;
   CHARS.forEach(c => { if (!RANK.has(norm(c.tag))) RANK.set(norm(c.tag), charRank); });
 
   // 注视方向跟「视线与头部」排在一起
-  const gazeIdx = ORDER_IDS.indexOf('gaze');
+  const gazeIdx = ORDER_IDS.indexOf('expression') >= 0 ? ORDER_IDS.indexOf('expression') : ORDER_IDS.indexOf('gaze');
   const gazeRank = gazeIdx >= 0 ? 10 + gazeIdx * 10 + 1 : 62;
   [['looking at viewer', gazeRank], ['looking away', gazeRank], ['looking back', gazeRank],
    ['looking down', gazeRank], ['looking up', gazeRank], ['eye contact', gazeRank],
@@ -7195,9 +7190,9 @@ ${catalogSummary()}
   /* ---------- 随机生成 ---------- */
 
   const SCENES = {
-    portrait: { name: '角色特写', cats: ['cast_count', 'build', 'hair_style', 'eye_color', 'smile', 'top', 'jewelry', 'light_setup', 'focus', 'shot'] },
-    full: { name: '全身立绘', cats: ['cast_count', 'build', 'hair_style', 'eye_color', 'smile', 'stance', 'dress', 'jewelry', 'light_setup', 'focus', 'shot'] },
-    scenery: { name: '场景插画', cats: ['cast_count', 'build', 'hair_style', 'eye_color', 'smile', 'stance', 'dress', 'nature', 'weather_fx', 'light_time', 'food'] }
+    portrait: { name: '角色特写', cats: ['person', 'body', 'hair', 'face', 'expression', 'clothing', 'accessory', 'lighting', 'shot'] },
+    full: { name: '全身立绘', cats: ['person', 'body', 'hair', 'face', 'expression', 'pose', 'clothing', 'accessory', 'lighting', 'shot'] },
+    scenery: { name: '场景插画', cats: ['person', 'body', 'hair', 'face', 'expression', 'pose', 'clothing', 'scene', 'weather', 'lighting', 'props'] }
   };
 
   const RAND_DENY = /\b(nsfw|explicit|questionable|sensitive|nude|topless|bottomless|rating)\b/i;
@@ -7229,17 +7224,17 @@ ${catalogSummary()}
       push({ en: 'best quality', zh: '最佳质量' });
     }
     if ($('#randArtist') && $('#randArtist').checked) {
-      const artistCats = CATS.filter(c => c.id.indexOf('artist_') === 0);
+      const artistCats = CATS.filter(c => c.id === 'artist' || c.id.indexOf('artist_') === 0);
       if (artistCats.length) push(pickTag(rand(artistCats).id));
     }
 
     const scene = SCENES[state.randomScene] || SCENES.portrait;
     scene.cats.forEach(id => {
-      if (id === 'cast_count') {
-        const c = CATS.find(x => x.id === 'cast_count');
+      if (id === 'person' || id === 'cast_count') {
+        const c = CATS.find(x => x.id === 'person' || x.id === 'cast_count');
         if (c) {
-          const pool = c.tags.filter(t => !RAND_DENY.test(t.en) && !/\b(boy|boys|man|men|male|multiple|crowd)\b/i.test(t.en));
-          push(rand(pool));
+          const pool = c.tags.filter(t => !RAND_DENY.test(t.en) && /\b(girl|girls|focus|couple)\b/i.test(t.en) && !/\b(boy|boys|man|men|male|multiple|crowd)\b/i.test(t.en));
+          push(rand(pool.length ? pool : c.tags));
         }
         return;
       }
@@ -9524,7 +9519,7 @@ ${catalogSummary()}
     $('#transForce').checked = state.forceOnline;
     if ($('#setAutoTr')) $('#setAutoTr').checked = !!state.autoTr;
     loadAiCfg();
-    const appVersion = (window.PromptForgeDesktop && window.PromptForgeDesktop.version) || '1.2.0';
+    const appVersion = (window.PromptForgeDesktop && window.PromptForgeDesktop.version) || '1.3.0';
     if ($('#appVer')) $('#appVer').textContent = appVersion;
     if ($('#setVersion')) $('#setVersion').textContent = appVersion;
     document.title = 'Prompt Forge ' + appVersion + ' · 动漫提示词生成器';
