@@ -1,0 +1,14 @@
+提示词整理 / Prompt Organizer
+
+This application is a Windows desktop organizer modeled on
+https://tags.novelai.dev/ (Danbooru 标签超市).
+
+Tag names, Chinese labels, category structure, preset prompts, and preview
+images are derived from:
+  https://github.com/wfjsw/danbooru-diffusion-prompt-builder
+which is licensed under the GNU Affero General Public License v3.0.
+
+This project is likewise distributed under AGPL-3.0. See LICENSE.
+
+Minor-related tags, characters, embeddings, and preview images from the
+source data were omitted.

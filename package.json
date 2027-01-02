@@ -1,0 +1,46 @@
+{
+  "name": "prompt-organizer",
+  "version": "1.1.0",
+  "description": "Windows desktop prompt organizer modeled on tags.novelai.dev",
+  "main": "electron/main.js",
+  "author": "樱花味苦瓜汁",
+  "license": "AGPL-3.0",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable nsis --x64",
+    "build-catalog": "python scripts/build_catalog.py"
+  },
+  "build": {
+    "appId": "dev.promptorganizer.app",
+    "productName": "提示词整理",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "data/**/*",
+      "package.json",
+      "LICENSE",
+      "NOTICE"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "PromptOrganizer-${version}-${arch}-portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "PromptOrganizer-${version}-${arch}-setup.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

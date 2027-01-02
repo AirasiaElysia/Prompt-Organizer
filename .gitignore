@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+*.log
+data/image-fetch-progress.json
+data/image-fetch-report.json
+data/image-retry-safe-report.json
+data/image-strip-report.json
+scripts/__pycache__/
