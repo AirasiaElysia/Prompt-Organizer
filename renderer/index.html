@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>提示词整理</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="nav">
+        <div class="nav-left">
+          <div class="app-mark">词</div>
+          <div>
+            <div class="nav-kicker">Danbooru 标签超市</div>
+            <h1>提示词整理</h1>
+          </div>
+          <button class="text-btn" id="about-btn">关于</button>
+        </div>
+        <label class="search">
+          <span class="search-icon">⌕</span>
+          <input id="search" type="search" placeholder="搜索标签、中文名或别名" />
+        </label>
+        <div class="switches" id="switches" aria-label="显示模式">
+          <label class="switch-wrap">
+            <button class="pill" data-switch="dark" title="亮色 / 暗黑模式">
+              <span class="pill-icon" data-icon="light">💡</span>
+            </button>
+            <span>外观</span>
+          </label>
+          <label class="switch-wrap">
+            <button class="pill on blue" data-switch="images" title="显示配图">
+              <span class="pill-icon">◎</span>
+            </button>
+            <span>配图</span>
+          </label>
+          <label class="switch-wrap">
+            <button class="pill" data-switch="step" title="步进速率">
+              <span class="pill-icon math">a<sup>x</sup></span>
+            </button>
+            <span>步进</span>
+          </label>
+          <label class="switch-wrap">
+            <button class="pill on blue" data-switch="emphasis" title="强调类型">
+              <span class="pill-icon">()</span>
+            </button>
+            <span>强调</span>
+          </label>
+          <label class="switch-wrap">
+            <button class="pill on red" data-switch="nsfw" title="显示 NSFW / 限制级">
+              <span class="pill-icon">🛡</span>
+            </button>
+            <span>NSFW</span>
+          </label>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="segmented" id="library-tabs">
+            <button class="seg active" data-lib="tags">标签</button>
+            <button class="seg" data-lib="presets">预设</button>
+            <button class="seg" data-lib="models">模型</button>
+          </div>
+          <nav class="cat-list" id="categories"></nav>
+        </aside>
+
+        <main class="main">
+          <div class="large-title">
+            <div>
+              <p class="eyebrow" id="section-kicker">分类</p>
+              <h2 id="section-title">作品角色</h2>
+            </div>
+            <p class="count" id="section-count"></p>
+          </div>
+          <div class="grid" id="grid"></div>
+        </main>
+
+        <aside class="cart">
+          <div class="cart-head">
+            <h2>购物车</h2>
+            <button class="text-btn" id="clear-cart">清空</button>
+          </div>
+          <div class="cart-block">
+            <div class="cart-label pos">我想要</div>
+            <div class="chips" id="positive"></div>
+          </div>
+          <div class="cart-block">
+            <div class="cart-label neg">我不想要</div>
+            <div class="chips" id="negative"></div>
+          </div>
+          <div class="prompt-box">
+            <div class="prompt-label" id="pos-count">正向提示词</div>
+            <textarea id="prompt-pos" readonly></textarea>
+            <div class="prompt-label">负向提示词</div>
+            <textarea id="prompt-neg" readonly></textarea>
+            <div class="prompt-actions">
+              <button class="ios-btn primary" id="copy-pos">复制正向</button>
+              <button class="ios-btn" id="copy-neg">复制负向</button>
+              <button class="ios-btn" id="copy-both">复制全部</button>
+              <button class="ios-btn" id="quality-btn">画质：正向+反向</button>
+            </div>
+            <details class="import">
+              <summary>导入已有提示词</summary>
+              <textarea id="import-text" placeholder="粘贴逗号分隔的标签"></textarea>
+              <button class="ios-btn primary" id="import-btn">导入到正向</button>
+            </details>
+          </div>
+        </aside>
+      </div>
+
+      <div class="toast" id="toast" hidden></div>
+      <div class="sheet" id="about-sheet" hidden>
+        <div class="sheet-card">
+          <h2>关于提示词整理</h2>
+          <p id="about-body"></p>
+          <button class="ios-btn primary" id="about-close">完成</button>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
