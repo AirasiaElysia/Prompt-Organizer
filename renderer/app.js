@@ -233,6 +233,26 @@ function renderCategories() {
   };
   root.appendChild(nsfwJump);
 
+  for (const [group, cats] of groupedCategories()) {
+    const wrap = document.createElement("div");
+    wrap.className = "cat-group";
+    wrap.innerHTML = `<h3>${group}</h3>`;
+    cats.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.className =
+        "cat-item" + (!state.query && state.categoryId === cat.id ? " active" : "");
+      btn.innerHTML = `<span>${cat.name}</span><span class="meta">${cat.count}</span>`;
+      btn.onclick = () => {
+        state.categoryId = cat.id;
+        state.query = "";
+        document.getElementById("search").value = "";
+        render();
+      };
+      wrap.appendChild(btn);
+    });
+    root.appendChild(wrap);
+  }
+
   if (state.favorites.length) {
     const favWrap = document.createElement("div");
     favWrap.className = "cat-group";
@@ -260,35 +280,20 @@ function renderCategories() {
     });
     root.appendChild(recentWrap);
   }
-
-  for (const [group, cats] of groupedCategories()) {
-    const wrap = document.createElement("div");
-    wrap.className = "cat-group";
-    wrap.innerHTML = `<h3>${group}</h3>`;
-    cats.forEach((cat) => {
-      const btn = document.createElement("button");
-      btn.className =
-        "cat-item" + (!state.query && state.categoryId === cat.id ? " active" : "");
-      btn.innerHTML = `<span>${cat.name}</span><span class="meta">${cat.count}</span>`;
-      btn.onclick = () => {
-        state.categoryId = cat.id;
-        state.query = "";
-        document.getElementById("search").value = "";
-        render();
-      };
-      wrap.appendChild(btn);
-    });
-    root.appendChild(wrap);
-  }
 }
 
 function tagCard(tag) {
   const card = document.createElement("article");
   card.className = "card";
   const showImage = state.settings.images && tag.image;
-  if (!showImage) card.classList.add("no-image");
+  if (!state.settings.images) card.classList.add("no-image");
+  const media = showImage
+    ? `<img src="${imageUrl(tag.image)}" alt="${tag.name}" loading="lazy" />`
+    : state.settings.images
+      ? `<div class="ph">暂无配图</div>`
+      : "";
   card.innerHTML = `
-    ${showImage ? `<img src="${imageUrl(tag.image)}" alt="${tag.name}" loading="lazy" />` : ""}
+    ${media}
     <div class="card-body">
       <h3>${tag.name}</h3>
       <div class="en">${tag.key}</div>
@@ -343,6 +348,7 @@ function renderMain() {
       tags = tags.filter((tag) =>
         [tag.key, tag.name, ...(tag.aliases || [])].join(" ").toLowerCase().includes(q)
       );
+      tags = [...tags].sort((a, b) => Number(a.restricted) - Number(b.restricted));
       title.textContent = "搜索结果";
       kicker.textContent = `匹配 “${state.query.trim()}”`;
     } else {
@@ -407,8 +413,14 @@ function renderMain() {
     const card = document.createElement("article");
     card.className = "card model-card";
     const preview = state.settings.images && model.image;
+    if (!state.settings.images) card.classList.add("no-image");
+    const media = preview
+      ? `<img src="${imageUrl(model.image)}" alt="${model.name}" />`
+      : state.settings.images
+        ? `<div class="ph">暂无配图</div>`
+        : "";
     card.innerHTML = `
-      ${preview ? `<img src="${imageUrl(model.image)}" alt="${model.name}" />` : `<div class="ph">${model.name}</div>`}
+      ${media}
       <div class="card-body">
         <h3>${model.name}</h3>
         <div class="en">${model.prompt}</div>
@@ -452,10 +464,10 @@ function renderChipList(el, list, side) {
         }</div>
       </div>
       <div class="chip-tools">
-        <button data-act="up" title="加重">＋</button>
-        <button data-act="down" title="减轻">－</button>
-        <button data-act="swap" title="换到另一侧">换</button>
-        <button data-act="del" title="删除">删</button>
+        <button data-act="down" title="减轻">减轻</button>
+        <button data-act="up" title="加重">加重</button>
+        <button data-act="swap" title="换到另一侧">换边</button>
+        <button data-act="del" title="删除">删除</button>
       </div>
     `;
     chip.ondragstart = (event) => {
@@ -499,6 +511,15 @@ function renderChipList(el, list, side) {
   });
 }
 
+function qualityActive() {
+  return (
+    ["masterpiece", "best quality"].every((key) => findIn(state.positive, key)) &&
+    ["lowres", "bad anatomy", "bad hands", "worst quality"].every((key) =>
+      findIn(state.negative, key)
+    )
+  );
+}
+
 function renderCart() {
   renderChipList(document.getElementById("positive"), state.positive, "pos");
   renderChipList(document.getElementById("negative"), state.negative, "neg");
@@ -506,6 +527,12 @@ function renderCart() {
   document.getElementById("prompt-neg").value = promptText(state.negative);
   document.getElementById("pos-count").textContent =
     `正向提示词 · ${state.positive.length} 个标签`;
+  const qualityBtn = document.getElementById("quality-btn");
+  if (qualityBtn) {
+    const on = qualityActive();
+    qualityBtn.textContent = on ? "画质：已加入" : "画质：正向+反向";
+    qualityBtn.classList.toggle("primary", on);
+  }
 }
 
 function render() {
@@ -514,6 +541,11 @@ function render() {
   renderCategories();
   renderMain();
   renderCart();
+  const main = document.querySelector(".main");
+  if (main && render._viewKey !== `${state.lib}:${state.categoryId}:${state.query}`) {
+    main.scrollTop = 0;
+    render._viewKey = `${state.lib}:${state.categoryId}:${state.query}`;
+  }
 }
 
 function bind() {
@@ -544,7 +576,11 @@ function bind() {
       if (state.lib === "presets") state.categoryId = "preset:0";
       if (state.lib === "models") state.categoryId = "embeddings";
       if (state.lib === "tags") {
-        state.categoryId = state.catalog.categories.find((c) => !c.restricted)?.id || "";
+        const preferred = state.catalog.categories.find((c) => c.id === "人物/头发");
+        state.categoryId =
+          preferred?.id ||
+          state.catalog.categories.find((c) => !c.restricted)?.id ||
+          "";
       }
       render();
     };
@@ -563,7 +599,7 @@ function bind() {
   document.getElementById("about-btn").onclick = () => {
     const stats = state.catalog.stats;
     document.getElementById("about-body").textContent =
-      `按 tags.novelai.dev 的分类、配图和提示词整理。当前收录 ${stats.tags} 个标签、${stats.categories} 个分类、${stats.presets} 组预设。成人向 NSFW 默认显示。未成年人相关内容已排除。数据来源：danbooru-diffusion-prompt-builder（AGPL-3.0）。`;
+      `按 tags.novelai.dev 的分类、配图和提示词整理。当前收录 ${stats.tags} 个标签、${stats.categories} 个分类、${stats.tagsWithImages || 0} 个带配图标签、${stats.presets} 组预设。界面为 iOS 液态玻璃。成人向 NSFW 默认显示。未成年人相关内容已排除。数据来源：danbooru-diffusion-prompt-builder（AGPL-3.0）。`;
     document.getElementById("about-sheet").hidden = false;
   };
   document.getElementById("about-close").onclick = () => {

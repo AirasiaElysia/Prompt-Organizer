@@ -2,7 +2,7 @@
 
 Windows 桌面提示词软件，按 [Danbooru 标签超市](https://tags.novelai.dev/) 的分类、配图和提示词整理而成。安装后可离线使用。
 
-界面模仿 Apple iOS：分组列表、大标题、毛玻璃导航栏，以及顶部五个模式开关。首次打开默认是：
+界面模仿 Apple iOS，并使用液态玻璃：半透明面板、背景模糊、高光描边，以及顶部五个模式开关。首次打开默认是：
 
 - 亮色模式（灯泡，关闭）
 - 显示配图（开启）
@@ -14,7 +14,9 @@ Windows 桌面提示词软件，按 [Danbooru 标签超市](https://tags.novelai
 
 ## 在 Windows 上运行
 
-需要先安装 [Node.js](https://nodejs.org/) 18 或更高版本。
+推荐直接下载 GitHub Releases 里的便携版或安装包，无需安装 Node.js。
+
+从源码运行时，需要先安装 [Node.js](https://nodejs.org/) 18 或更高版本。
 
 ```bat
 start.bat

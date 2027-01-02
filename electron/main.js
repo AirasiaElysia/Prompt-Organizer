@@ -10,7 +10,7 @@ function createWindow() {
     height: 980,
     minWidth: 1180,
     minHeight: 760,
-    backgroundColor: "#F2F2F7",
+    backgroundColor: "#d7e6ff",
     title: "提示词整理",
     autoHideMenuBar: true,
     webPreferences: {
@@ -41,7 +41,7 @@ app.whenReady().then(() => {
   ipcMain.handle("set-theme", (_event, dark) => {
     nativeTheme.themeSource = dark ? "dark" : "light";
     BrowserWindow.getAllWindows().forEach((win) => {
-      win.setBackgroundColor(dark ? "#000000" : "#F2F2F7");
+      win.setBackgroundColor(dark ? "#07111f" : "#d7e6ff");
     });
     return true;
   });

@@ -1,6 +1,6 @@
 {
   "name": "prompt-organizer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Windows desktop prompt organizer modeled on tags.novelai.dev",
   "main": "electron/main.js",
   "author": "樱花味苦瓜汁",
@@ -28,12 +28,15 @@
       "target": [
         "portable",
         "nsis"
-      ],
-      "artifactName": "PromptOrganizer-${version}-${arch}.${ext}"
+      ]
+    },
+    "portable": {
+      "artifactName": "PromptOrganizer-${version}-${arch}-portable.${ext}"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "PromptOrganizer-${version}-${arch}-setup.${ext}"
     }
   },
   "devDependencies": {

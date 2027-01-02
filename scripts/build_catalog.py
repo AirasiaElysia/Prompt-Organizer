@@ -48,6 +48,21 @@ BLOCKED_TAGS = {
     "young boy",
     "little girl",
     "little boy",
+    "school uniform",
+    "serafuku",
+    "sailor",
+    "sailor dress",
+    "sailor collar",
+    "sailor shirt",
+    "sailor hat",
+    "gym uniform",
+    "buruma",
+    "school swimsuit",
+    "competition school swimsuit",
+    "uwabaki",
+    "diaper",
+    "randoseru",
+    "meiji schoolgirl uniform",
 }
 
 # Preview images inspected and judged to depict minors.
