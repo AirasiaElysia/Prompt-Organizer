@@ -2,14 +2,12 @@
 
 const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron');
 const path = require('path');
-const { startComfyProxy } = require('./comfy-proxy');
 
 const APP_VERSION = app.getVersion();
 const APP_TITLE = 'Prompt Forge ' + APP_VERSION + ' · 动漫提示词生成器';
 const isDev = !app.isPackaged;
 
 let mainWindow = null;
-let proxyHandle = null;
 
 function iconPath() {
   if (process.platform === 'win32') {
@@ -44,7 +42,7 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
-      // 原页面会直连本机 ComfyUI、翻译接口和模型接口；桌面壳关掉浏览器同源限制，功能与原页面一致。
+      // 原页面会直连翻译接口；桌面壳关掉浏览器同源限制，功能与原页面一致。
       webSecurity: false
     }
   });
@@ -143,8 +141,7 @@ function buildMenu() {
               message: 'Prompt Forge ' + APP_VERSION,
               detail:
                 '动漫提示词生成器 · Windows 桌面版。\n版本 ' + APP_VERSION + '\n\n' +
-                '勾选左侧标签后，右侧会实时生成提示词。\n\n' +
-                '本机 ComfyUI 生图默认地址为 http://127.0.0.1:8188，应用会同时提供 8199 代理。',
+                '勾选左侧标签后，右侧会实时生成提示词。',
               buttons: ['确定']
             });
           }
@@ -178,8 +175,6 @@ if (!gotLock) {
       });
     });
 
-    proxyHandle = await startComfyProxy();
-
     buildMenu();
     createWindow();
 
@@ -189,9 +184,6 @@ if (!gotLock) {
   });
 
   app.on('window-all-closed', () => {
-    if (proxyHandle && proxyHandle.server) {
-      try { proxyHandle.server.close(); } catch (e) { /* ignore */ }
-    }
     if (process.platform !== 'darwin') app.quit();
   });
 }
